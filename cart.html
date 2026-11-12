@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your Cart | Maheshwari Ethnic World</title>
+  <meta name="description" content="Review the sarees in your cart before ordering on WhatsApp.">
+  <meta name="theme-color" content="#6B1D2A">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="cart">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="index.html"><span class="logo-mark" aria-hidden="true">&#10070;</span>Maheshwari Ethnic World</a>
+      <a class="cart-link" href="cart.html" aria-label="Cart">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+        <span class="cart-count" data-cart-count hidden>0</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span class="sr-only">Menu</span><span class="nav-toggle-bar" aria-hidden="true"></span>
+      </button>
+      <nav id="site-nav" class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="shop.html">Shop</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <p class="sample-banner">Sample catalogue and prices &mdash; replace with real products before going live.</p>
+
+    <div class="page-header">
+      <div class="container">
+        <h1 id="cart-heading" tabindex="-1">Your Cart</h1>
+        <div class="ornament" aria-hidden="true"><span></span></div>
+      </div>
+    </div>
+
+    <div class="container page-body">
+      <p class="sr-only" id="cart-status" role="status" aria-live="polite"></p>
+
+      <div class="cart-layout" id="cart-content" hidden>
+        <section aria-label="Items in your cart">
+          <ul class="cart-list" id="cart-items"></ul>
+          <p><a class="link-back" href="shop.html">&larr; Continue shopping</a></p>
+        </section>
+
+        <aside class="summary-card" aria-labelledby="summary-title">
+          <h2 id="summary-title">Order summary</h2>
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <span id="cart-subtotal">&#8377;0</span>
+          </div>
+          <p class="summary-note">Delivery charges, if any, will be confirmed on WhatsApp.</p>
+          <a class="btn btn--primary btn--block" href="checkout.html">Proceed to checkout</a>
+        </aside>
+      </div>
+
+      <div class="empty-state" id="cart-empty" hidden>
+        <h2>Your cart is empty</h2>
+        <p>Find a saree you love and add it to your cart.</p>
+        <a class="btn btn--primary" href="shop.html">Browse sarees</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <p class="footer-brand">Maheshwari Ethnic World</p>
+          <p>Handwoven Maheshwari, Chanderi and cotton sarees, chosen for their craft and comfort. Orders and questions are handled personally on WhatsApp.</p>
+        </div>
+        <div>
+          <h2 class="footer-heading">Explore</h2>
+          <ul class="footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="shop.html">Shop</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="contact.html">Contact</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer-heading">Follow</h2>
+          <ul class="footer-links">
+            <li><a href="#">Instagram</a></li>
+            <li><a href="#">Facebook</a></li>
+            <li><a href="https://wa.me/917219062407" data-whatsapp-link="Hello Maheshwari Ethnic World, I have a question about your sarees." target="_blank" rel="noopener">WhatsApp</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; <span data-year>2026</span> Maheshwari Ethnic World. All rights reserved.</p>
+        <p data-config="EMAIL">hello@example.com (placeholder)</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/pages.js"></script>
+</body>
+</html>
