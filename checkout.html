@@ -55,8 +55,10 @@
 
       <div class="empty-state" id="checkout-cleared" tabindex="-1" hidden>
         <h2>Thank you!</h2>
-        <p>Your cart has been cleared. We&rsquo;ll reply on WhatsApp to confirm your order.</p>
-        <a class="btn btn--primary" href="shop.html">Continue shopping</a>
+        <p>Your order number is <strong id="order-code-display"></strong>.</p>
+        <p id="order-saved-note">WhatsApp should now be open with your order. Please press <strong>send</strong> there so we can confirm availability, delivery and payment.</p>
+        <p><a class="btn btn--whatsapp" id="checkout-done-link" href="#" target="_blank" rel="noopener">Open WhatsApp again</a></p>
+        <p><a class="btn btn--outline" href="shop.html">Continue shopping</a></p>
       </div>
 
       <div class="checkout-layout" id="checkout-content" hidden>
@@ -73,33 +75,48 @@
           <div class="field">
             <label for="phone">Phone / WhatsApp number <span class="required" aria-hidden="true">*</span></label>
             <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required aria-describedby="phone-hint phone-error">
-            <p class="hint" id="phone-hint">10-digit mobile number, e.g. 98765 43210</p>
+            <p class="hint" id="phone-hint">10-digit Indian mobile number, e.g. 98765 43210</p>
             <p class="field-error" id="phone-error" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="email">Email (optional)</label>
+            <input id="email" name="email" type="email" autocomplete="email" aria-describedby="email-error">
+            <p class="field-error" id="email-error" hidden></p>
           </div>
 
           <div class="field">
             <label for="address">Delivery address <span class="required" aria-hidden="true">*</span></label>
             <textarea id="address" name="address" autocomplete="street-address" required aria-describedby="address-hint address-error"></textarea>
-            <p class="hint" id="address-hint">House, street, city, state and PIN code</p>
+            <p class="hint" id="address-hint">House / flat, street, area and landmark</p>
             <p class="field-error" id="address-error" hidden></p>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="city">City <span class="required" aria-hidden="true">*</span></label>
+              <input id="city" name="city" type="text" autocomplete="address-level2" required aria-describedby="city-error">
+              <p class="field-error" id="city-error" hidden></p>
+            </div>
+            <div class="field">
+              <label for="pincode">PIN code <span class="required" aria-hidden="true">*</span></label>
+              <input id="pincode" name="pincode" type="text" inputmode="numeric" maxlength="6" autocomplete="postal-code" required aria-describedby="pincode-error">
+              <p class="field-error" id="pincode-error" hidden></p>
+            </div>
           </div>
 
           <div class="field">
             <label for="notes">Notes (optional)</label>
-            <input id="notes" name="notes" type="text" aria-describedby="notes-hint">
+            <input id="notes" name="notes" type="text" maxlength="1000" aria-describedby="notes-hint">
             <p class="hint" id="notes-hint">E.g. blouse stitching, preferred delivery date</p>
           </div>
 
-          <button type="submit" class="btn btn--whatsapp btn--block">
+          <button type="submit" class="btn btn--whatsapp btn--block" id="checkout-submit">
             <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3z"/></svg>
             Place order on WhatsApp
           </button>
 
-          <div class="notice notice--success" id="checkout-done" tabindex="-1" hidden>
-            <p><strong>WhatsApp should now be open with your order.</strong> Please press send there to share it with us. If it didn&rsquo;t open, <a id="checkout-done-link" href="#" target="_blank" rel="noopener">open WhatsApp again</a>.</p>
-            <p>Once you&rsquo;ve sent the message, you can clear your cart.</p>
-            <button type="button" class="btn btn--outline" id="clear-cart">I&rsquo;ve sent it &mdash; clear my cart</button>
-          </div>
+          <p class="field-error" id="checkout-error" hidden></p>
         </form>
 
         <aside class="summary-card" aria-labelledby="checkout-summary-title">
@@ -148,7 +165,9 @@
     </div>
   </footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
+  <script src="js/supabase-config.js"></script>
   <script src="js/products.js"></script>
   <script src="js/cart.js"></script>
   <script src="js/main.js"></script>

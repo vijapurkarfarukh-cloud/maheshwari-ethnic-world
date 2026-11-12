@@ -14,13 +14,16 @@ It's plain HTML, CSS and vanilla JavaScript, with no frameworks, no npm and no b
 | `shop.html` | Product grid with collection, price and search filters (supports `?category=`) |
 | `product.html` | Product detail (`product.html?id=<product-id>`) |
 | `cart.html` | Cart: change quantities, remove items, subtotal |
-| `checkout.html` | Customer details + order summary → "Place order on WhatsApp" |
+| `checkout.html` | Customer details + order summary → saves the order to Supabase, then opens WhatsApp with the order number |
+| `admin.html` | Orders admin (login required, hidden from search engines) |
 | `about.html` | Maheshwari weaving heritage |
 | `contact.html` | Contact details (placeholders), preview contact form, WhatsApp button |
 
 ```
 css/styles.css   All styles, commented by section
 js/config.js     WhatsApp number, brand name, contact details
+js/supabase-config.js  Supabase URL + public (publishable) key for orders
+js/admin.js      Orders admin page logic
 js/products.js   Product catalogue (window.PRODUCTS) + collection names
 js/cart.js       Cart API (localStorage key "mew-cart")
 js/main.js       Shared: nav toggle, current link, cart count, footer year, helpers
@@ -105,3 +108,24 @@ The catalogue photos are **sample stand-ins** from Wikimedia Commons and Unsplas
 | `images/festive-red.jpg` | [Unsplash](https://unsplash.com/photos/photo-1617627143750-d86bc21e42bb) | [Unsplash Licence](https://unsplash.com/license) |
 | `images/festive-purple.jpg` | [Unsplash](https://unsplash.com/photos/womens-purple-saree-dress-jD9Zu9ApR7g) | [Unsplash Licence](https://unsplash.com/license) |
 
+
+
+## Orders (Supabase)
+
+Every checkout is saved in the Supabase project **maheshwari-ethnic-world** (`vzhdhqkmpezyvqzfkwfq`, Mumbai region, free plan), table `public.orders`, and the customer is then sent to WhatsApp with an order number like `MEW-7K2QXP`. If saving fails (offline, Supabase down), WhatsApp still opens, so no order is lost.
+
+- **Columns:** `id`, `created_at`, `order_code`, `customer_name`, `phone` (10 digits), `email`, `address`, `city`, `pincode`, `notes`, `items` (JSON list), `total` (whole rupees), `status` (`new` / `confirmed` / `shipped` / `delivered` / `cancelled`, default `new`).
+- **Security (Row Level Security):** visitors can only *insert* new orders (status is always `new`; phone, PIN, sizes and totals are checked). Nobody can read, change or delete orders unless they are logged in **and** their email is in the `public.admins` table. The key in `js/supabase-config.js` is the public key and is safe to publish.
+- The schema is in `supabase/schema.sql`.
+
+### Orders admin page
+
+Open **`admin.html`** (e.g. https://vijapurkarfarukh-cloud.github.io/maheshwari-ethnic-world/admin.html). It shows orders newest first, today's orders and revenue, search, a status filter, call/WhatsApp buttons, expandable items, a status dropdown that saves instantly, and CSV export of the current view.
+
+### Setting up your admin login (one time)
+
+1. In the Supabase dashboard open the project → **Authentication → Users → Add user → Create new user**. Enter your email and a strong password and tick **Auto Confirm User**.
+2. Add that email to the admin list: **SQL Editor** → run
+   `insert into public.admins (email) values ('you@example.com');` (lowercase).
+3. Turn off public sign-ups: **Authentication → Sign In / Providers → "Allow new users to sign up" → off**. (Only listed admins can see orders anyway, but this keeps the user list clean.)
+4. Log in on `admin.html`.

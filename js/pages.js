@@ -236,17 +236,32 @@
 
     var form = $("#checkout-form");
 
+    function normalisePhone(v) {
+      var d = v.replace(/[^\d]/g, "");
+      if (d.length === 12 && d.indexOf("91") === 0) d = d.slice(2);
+      if (d.length === 11 && d.charAt(0) === "0") d = d.slice(1);
+      return d;
+    }
+
     var validators = {
       name: function (v) {
         return v.length >= 2 ? "" : "Please enter your full name.";
       },
       phone: function (v) {
-        var digits = v.replace(/[\s\-()+]/g, "");
-        return /^\d{10,13}$/.test(digits)
-          ? "" : "Please enter a valid phone number (10 digits, optionally with country code).";
+        return /^[6-9]\d{9}$/.test(normalisePhone(v))
+          ? "" : "Please enter a valid 10-digit Indian mobile number.";
+      },
+      email: function (v) {
+        return !v || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v) ? "" : "Please enter a valid email address, or leave it blank.";
       },
       address: function (v) {
-        return v.length >= 15 ? "" : "Please enter your full delivery address, including city and PIN code.";
+        return v.length >= 5 ? "" : "Please enter your delivery address.";
+      },
+      city: function (v) {
+        return v.length >= 2 ? "" : "Please enter your city.";
+      },
+      pincode: function (v) {
+        return /^[1-9]\d{5}$/.test(v) ? "" : "Please enter a valid 6-digit PIN code.";
       }
     };
 
@@ -266,8 +281,34 @@
       });
     });
 
+    function makeOrderCode() {
+      var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      var bytes = new Uint8Array(6);
+      (window.crypto || window.msCrypto).getRandomValues(bytes);
+      var code = "";
+      for (var i = 0; i < bytes.length; i++) code += chars.charAt(bytes[i] % chars.length);
+      return "MEW-" + code;
+    }
+
+    // Save the order in Supabase. Resolves true/false and never rejects.
+    function saveOrder(order) {
+      var cfg = window.SUPABASE_CONFIG;
+      if (!window.supabase || !cfg || !cfg.URL || !cfg.ANON_KEY) return Promise.resolve(false);
+      var client = window.supabase.createClient(cfg.URL, cfg.ANON_KEY, {
+        auth: { persistSession: false, autoRefreshToken: false }
+      });
+      var insert = client.from("orders").insert(order).then(function (res) {
+        if (res.error) { console.warn("Order not saved:", res.error.message); return false; }
+        return true;
+      }, function () { return false; });
+      var timeout = new Promise(function (resolve) { setTimeout(function () { resolve(false); }, 8000); });
+      return Promise.race([insert, timeout]);
+    }
+
+    var submitting = false;
     form.addEventListener("submit", function (e) {
       e.preventDefault();
+      if (submitting) return;
       var firstInvalid = null;
       Object.keys(validators).forEach(function (name) {
         if (!validateField(name) && !firstInvalid) firstInvalid = form.elements[name];
@@ -278,6 +319,8 @@
       }
 
       var get = function (n) { return form.elements[n].value.trim(); };
+      var orderCode = makeOrderCode();
+      var phone = normalisePhone(get("phone"));
       var lines = items.map(function (item, i) {
         var p = item.product;
         return (i + 1) + ". " + p.name + " (" + p.fabric + ", " + p.colour + ") x " + item.qty + " = " + inr(item.lineTotal);
@@ -285,10 +328,13 @@
       var message = [
         "Hello " + MEW.config.BRAND_NAME + ", I would like to place an order.",
         "",
+        "*Order no: " + orderCode + "*",
+        "",
         "*Customer details*",
         "Name: " + get("name"),
-        "Phone: " + get("phone"),
-        "Address: " + get("address"),
+        "Phone: " + phone,
+        get("email") ? "Email: " + get("email") : null,
+        "Address: " + get("address") + ", " + get("city") + " - " + get("pincode"),
         get("notes") ? "Notes: " + get("notes") : null,
         "",
         "*Order*"
@@ -296,24 +342,55 @@
         .concat(lines)
         .concat(["", "*Total: " + inr(total) + "*", "", "Please confirm availability, delivery charges and payment details."])
         .join("\n");
-
       var url = MEW.whatsappURL(message);
-      // Open WhatsApp in a new tab; fall back to this tab if a popup blocker interferes.
-      var win = window.open(url, "_blank");
-      if (win) win.opener = null;
-      else location.href = url;
 
-      var done = $("#checkout-done");
-      $("#checkout-done-link").href = url;
-      done.hidden = false;
-      done.focus();
-    });
+      var order = {
+        order_code: orderCode,
+        customer_name: get("name"),
+        phone: phone,
+        email: get("email") || null,
+        address: get("address"),
+        city: get("city"),
+        pincode: get("pincode"),
+        notes: get("notes") || null,
+        items: items.map(function (item) {
+          return {
+            id: item.product.id,
+            name: item.product.name,
+            fabric: item.product.fabric,
+            colour: item.product.colour,
+            price: item.product.price,
+            qty: item.qty,
+            line_total: item.lineTotal
+          };
+        }),
+        total: total
+      };
 
-    $("#clear-cart").addEventListener("click", function () {
-      window.Cart.clear();
-      $("#checkout-content").hidden = true;
-      $("#checkout-cleared").hidden = false;
-      $("#checkout-cleared").focus();
+      // Open the tab now (while we still have the click) so popup blockers allow it.
+      var win = window.open("", "_blank");
+      submitting = true;
+      var btn = $("#checkout-submit");
+      btn.disabled = true;
+      btn.lastChild.textContent = " Placing your order…";
+
+      saveOrder(order).then(function (saved) {
+        if (win && !win.closed) {
+          win.opener = null;
+          win.location.href = url;
+        }
+        window.Cart.clear();
+        $("#order-code-display").textContent = orderCode;
+        $("#checkout-done-link").href = url;
+        if (!saved) {
+          $("#order-saved-note").innerHTML = "WhatsApp should now be open with your order. Please press <strong>send</strong> there &mdash; that&rsquo;s how we receive it.";
+        }
+        $("#checkout-content").hidden = true;
+        var done = $("#checkout-cleared");
+        done.hidden = false;
+        done.focus();
+        if (!win || win.closed) location.href = url;
+      });
     });
   }
 

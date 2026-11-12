@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Orders admin | Maheshwari Ethnic World</title>
+  <meta name="theme-color" content="#6B1D2A">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="admin">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="index.html"><span class="logo-mark" aria-hidden="true">&#10070;</span>Maheshwari Ethnic World</a>
+      <button class="btn btn--outline admin-logout" type="button" id="logout" hidden>Log out</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="page-header">
+      <div class="container">
+        <h1>Orders</h1>
+        <div class="ornament" aria-hidden="true"><span></span></div>
+      </div>
+    </div>
+
+    <div class="container page-body">
+      <form class="form-card admin-login" id="login-form" hidden>
+        <h2>Admin login</h2>
+        <div class="field">
+          <label for="login-email">Email</label>
+          <input id="login-email" type="email" autocomplete="username" required>
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input id="login-password" type="password" autocomplete="current-password" required>
+        </div>
+        <button class="btn btn--primary btn--block" type="submit">Log in</button>
+        <p class="field-error" id="login-error" hidden></p>
+      </form>
+
+      <p class="notice" id="admin-message" hidden></p>
+
+      <section id="orders-view" hidden>
+        <div class="admin-stats">
+          <div class="admin-stat"><span class="admin-stat__label">Orders today</span><span class="admin-stat__value" id="stat-today-count">0</span></div>
+          <div class="admin-stat"><span class="admin-stat__label">Revenue today</span><span class="admin-stat__value" id="stat-today-revenue">&#8377;0</span></div>
+          <div class="admin-stat"><span class="admin-stat__label">New / to confirm</span><span class="admin-stat__value" id="stat-new">0</span></div>
+        </div>
+
+        <div class="filters admin-filters">
+          <div class="field">
+            <label for="search">Search</label>
+            <input id="search" type="search" placeholder="Order no, name, phone, city…">
+          </div>
+          <div class="field">
+            <label for="status-filter">Status</label>
+            <select id="status-filter">
+              <option value="">All</option>
+              <option value="new">New</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="shipped">Shipped</option>
+              <option value="delivered">Delivered</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+          </div>
+          <div class="filters-actions">
+            <button class="btn btn--outline" type="button" id="refresh">Refresh</button>
+            <button class="btn btn--gold" type="button" id="export-csv">Export CSV</button>
+          </div>
+        </div>
+
+        <p class="shop-status" id="orders-status" aria-live="polite"></p>
+        <div class="admin-orders" id="orders-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
