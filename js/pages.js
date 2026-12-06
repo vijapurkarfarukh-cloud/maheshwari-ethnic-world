@@ -105,7 +105,8 @@
     }
 
     var variants = MEW.variantsOf(product);
-    var current = MEW.findVariant(product, params.get("colour")) || variants[0];
+    var colourId = params.get("colour") || params.get("color");
+    var current = MEW.findVariant(product, colourId) || variants[0];
     var photoIndex = 0;
 
     document.title = product.name + " | " + MEW.config.BRAND_NAME;

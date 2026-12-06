@@ -1641,22 +1641,24 @@ a:hover {
   background: linear-gradient(180deg, rgba(110, 84, 64, 0) 0%, rgba(110, 84, 64, 0.16) 100%);
 }
 .runway__line { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; }
-/* Each model is sized by the stage height; --pos 0 is the front look,
-   1..4 stand further back and to the left, smaller and softer. */
+/* Size and position are fixed. JS only animates transform and opacity
+   (translate3d + scale), so the compositor can keep the slide smooth. */
 .runway__look {
-  --pos: 0;
   position: absolute; bottom: 2%; left: 63%;
   height: 76%; aspect-ratio: 3 / 4;
   transform-origin: 50% 100%;
-  transform: translateX(calc(-50% - var(--pos) * 40%)) translateY(calc(var(--pos) * -5%)) scale(calc(1 - var(--pos) * 0.14));
-  filter: saturate(calc(1 - var(--pos) * 0.12)) brightness(calc(1 - var(--pos) * 0.04));
-  opacity: calc(1 - var(--pos) * 0.12);
-  transition: transform 0.65s cubic-bezier(.2, .7, .2, 1), opacity 0.5s ease, filter 0.5s ease;
+  transform: translate3d(-50%, 0, 0);
+  opacity: 1;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition: transform 520ms cubic-bezier(.22, .61, .36, 1),
+              opacity 520ms cubic-bezier(.22, .61, .36, 1);
 }
-.runway__look.is-past { transform: translateX(10%) translateY(2%) scale(1.12); opacity: 0; pointer-events: none; }
-.runway__look.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-.runway__model { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
-.runway__look.is-front .runway__model { cursor: grab; }
+.runway.is-dragging .runway__look,
+.runway--still .runway__look { transition: none; }
+.runway__model { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; color: inherit; }
+.runway__look.is-front .runway__model { cursor: pointer; }
 .runway__model img {
   display: block; width: 100%; height: 100%; object-fit: cover;
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 20%, #000 84%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 7%, #000 100%);
@@ -1664,6 +1666,7 @@ a:hover {
           mask-image: linear-gradient(90deg, transparent 0%, #000 20%, #000 84%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 7%, #000 100%);
           mask-composite: intersect;
   pointer-events: none;
+  -webkit-user-drag: none;
 }
 .runway__controls {
   position: absolute; left: 12px; bottom: 12px; z-index: 200;
@@ -1684,6 +1687,8 @@ a:hover {
 }
 .runway__panel .eyebrow { margin-bottom: 4px; }
 .runway__name { margin: 0 0 6px; font-size: 1.5rem; }
+.runway__name a { color: inherit; text-decoration: none; }
+.runway__name a:hover, .runway__name a:focus-visible { text-decoration: underline; }
 .runway__colour { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-weight: 600; }
 .runway__swatch { width: 18px; height: 18px; border-radius: 50%; box-shadow: 0 0 0 1px var(--line); }
 .runway__price { font-size: 1.25rem; font-weight: 700; margin: 0 0 14px; }
@@ -1703,12 +1708,10 @@ a:hover {
 @media (min-width: 900px) {
   .runway__wrap { grid-template-columns: minmax(0, 1fr) 320px; align-items: stretch; }
   .runway__stage { height: min(80vh, 660px); }
-  .runway__look { left: 66%; height: 92%; transform: translateX(calc(-50% - var(--pos) * 46%)) translateY(calc(var(--pos) * -3%)) scale(calc(1 - var(--pos) * 0.13)); }
-  .runway__look.is-past { transform: translateX(20%) scale(1.1); }
+  .runway__look { left: 66%; height: 92%; }
   .runway__panel { align-self: center; }
 }
 
-.runway--still .runway__look { transition: none; }
 @media (prefers-reduced-motion: reduce) {
   .runway__look { transition: none; }
 }
