@@ -1920,24 +1920,10 @@ body:not([data-page="admin"]) .footer-bottom {
 /* ----- Home: hero ----- */
 .lux-hero {
   position: relative;
-  isolation: isolate;
-  background: #F3EEE5;
+  background: linear-gradient(180deg, #F3EEE5 0%, #FAF9F6 70%);
   padding: 2rem 0 3rem;
   overflow: hidden;
 }
-.lux-hero__bg, .lux-hero__veil { position: absolute; inset: 0; z-index: -1; }
-.lux-hero__bg img {
-  width: 100%; height: 100%; display: block;
-  object-fit: cover; object-position: 30% 30%;
-}
-/* Cream wash so the heading stays readable, fading to a soft burgundy tint at the foot. */
-.lux-hero__veil {
-  z-index: -1;
-  background:
-    linear-gradient(180deg, rgba(250, 249, 246, 0.86) 0%, rgba(250, 249, 246, 0.62) 40%, rgba(92, 22, 34, 0.34) 100%);
-}
-.lux-hero__frame { box-shadow: 0 18px 50px rgba(63, 14, 22, 0.28); background: #EADFD0; }
-.lux-hero__meta { background: rgba(250, 249, 246, 0.82); padding: 0.6rem 0.9rem; }
 .lux-hero__grid {
   display: grid;
   gap: 1.25rem 1rem;
@@ -2021,41 +2007,8 @@ body:not([data-page="admin"]) .footer-bottom {
     min-height: 70vh;
     align-items: center;
   }
-  .lux-hero__veil {
-    background:
-      linear-gradient(90deg, rgba(250, 249, 246, 0.94) 0%, rgba(250, 249, 246, 0.80) 34%, rgba(250, 249, 246, 0.25) 62%, rgba(92, 22, 34, 0.30) 100%);
-  }
-  .lux-hero__bg img { object-position: 50% 35%; }
-  .lux-hero__meta { text-align: left; padding: 0.6rem 0.9rem; align-self: start; margin-top: 1rem; background: rgba(250, 249, 246, 0.82); }
+  .lux-hero__meta { text-align: left; padding-top: 1rem; align-self: start; }
   .lux-hero__frame { max-width: 640px; }
-}
-
-/* ----- Choose your shade ----- */
-.lux-shades { background: #fff; }
-.lux-shades__grid {
-  display: grid; gap: 1.5rem; align-items: center;
-}
-.lux-shade__swatches {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
-}
-@media (min-width: 560px) {
-  .lux-shade__swatches { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-.lux-shade__swatch {
-  min-height: 52px; border: 0; cursor: pointer; color: #fff;
-  font-family: var(--font-body); font-size: 0.68rem; font-weight: 600;
-  letter-spacing: 0.12em; text-transform: uppercase; padding: 0.7rem 0.5rem;
-}
-.lux-shade__swatch.is-light { color: var(--charcoal); }
-.lux-shade__swatch.is-selected { box-shadow: inset 0 0 0 3px #fff, 0 0 0 2px var(--maroon); }
-.lux-shade__preview { margin: 0; }
-.lux-shade__preview img {
-  display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: 50% 12%;
-  background: var(--ivory);
-}
-.lux-shade__label { margin: 0.75rem 0 0.5rem; font-family: var(--font-heading); font-size: 1.3rem; }
-@media (min-width: 860px) {
-  .lux-shades__grid { grid-template-columns: minmax(16rem, 0.85fr) minmax(0, 1.15fr); gap: 2.5rem; }
 }
 
 /* Keep the existing runway, just sit it on cream */
@@ -2162,10 +2115,3 @@ html { scroll-behavior: smooth; }
 .photo-credit { font-size: 0.78rem; color: var(--muted); margin-top: 2rem; line-height: 1.5; }
 .photo-credit a { color: inherit; text-decoration: underline; }
 
-@media (min-width: 860px) {
-  .lux-shade__preview img {
-    height: calc(100svh - var(--header-h) - 12rem);
-    min-height: 420px; width: auto; max-width: 100%; margin: 0 auto;
-  }
-  .lux-shade__preview { text-align: center; }
-}

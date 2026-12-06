@@ -143,64 +143,6 @@
     if (window.__mewObserveLooks) window.__mewObserveLooks();
   }
 
-  /* ---------- Choose your shade: Golden Leaf Buti (most colours) ---------- */
-  function initShades() {
-    var root = document.querySelector("[data-shade-picker]");
-    if (!root) return;
-    var product = MEW.findProduct(root.getAttribute("data-shade-picker"));
-    if (!product) { root.hidden = true; return; }
-    var variants = MEW.variantsOf(product).filter(function (v) { return v.model || v.image; });
-    if (!variants.length) { root.hidden = true; return; }
-
-    var img = root.querySelector("[data-shade-image]");
-    var nameEl = root.querySelector("[data-shade-name]");
-    var link = root.querySelector("[data-shade-link]");
-    var grid = root.querySelector("[data-shade-grid]");
-    var current = variants[0];
-
-    function luminance(hex) {
-      var h = (hex || "#888").replace("#", "");
-      if (h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
-      var r = parseInt(h.slice(0, 2), 16) / 255, g = parseInt(h.slice(2, 4), 16) / 255, b = parseInt(h.slice(4, 6), 16) / 255;
-      var a = [r, g, b].map(function (c) { return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); });
-      return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2];
-    }
-
-    function paint() {
-      var src = current.model || current.image;
-      if (img) {
-        img.src = src;
-        img.alt = product.name + " in " + current.name;
-      }
-      if (nameEl) nameEl.textContent = current.name;
-      if (link) {
-        link.href = MEW.productURL(product.id, current.id);
-        link.textContent = "View " + current.name;
-      }
-      grid.querySelectorAll("[data-shade]").forEach(function (btn) {
-        var on = btn.getAttribute("data-shade") === current.id;
-        btn.classList.toggle("is-selected", on);
-        btn.setAttribute("aria-pressed", on ? "true" : "false");
-      });
-    }
-
-    if (grid) {
-      grid.innerHTML = variants.map(function (v) {
-        var light = luminance(v.swatch) > 0.55;
-        return '<button type="button" class="lux-shade__swatch' + (light ? " is-light" : "") + '" data-shade="' + esc(v.id) + '" style="background:' + esc(v.swatch || "#ccc") + '">' +
-          esc(v.name) + "</button>";
-      }).join("");
-      grid.addEventListener("click", function (e) {
-        var btn = e.target.closest("[data-shade]");
-        if (!btn) return;
-        current = MEW.findVariant(product, btn.getAttribute("data-shade")) || current;
-        paint();
-      });
-    }
-    paint();
-  }
-
   initHero();
   initLooks();
-  initShades();
 })();
