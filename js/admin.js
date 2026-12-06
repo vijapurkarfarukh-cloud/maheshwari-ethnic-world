@@ -11,8 +11,28 @@
 (function () {
   "use strict";
 
+  function fatal(msg) {
+    if (typeof window.__adminFatal === "function") window.__adminFatal(msg);
+    else if (typeof message === "function") message(msg, true);
+    else window.alert(msg);
+  }
+
   var cfg = window.SUPABASE_CONFIG;
-  var sb = window.supabase.createClient(cfg.URL, cfg.ANON_KEY);
+  if (!cfg || !cfg.URL || !cfg.ANON_KEY) {
+    fatal("The admin page didn't finish loading (missing config). Please refresh.");
+    return;
+  }
+  if (!window.supabase || typeof window.supabase.createClient !== "function") {
+    fatal("The admin page didn't finish loading (connection library missing). Please refresh.");
+    return;
+  }
+  var sb;
+  try {
+    sb = window.supabase.createClient(cfg.URL, cfg.ANON_KEY);
+  } catch (err) {
+    fatal("Couldn't start the admin connection: " + (err && err.message ? err.message : err));
+    return;
+  }
   var STATUSES = ["new", "confirmed", "shipped", "delivered", "cancelled"];
   var METHODS = { upi: "UPI", cod: "Cash on delivery", bank: "Bank transfer", cash: "Cash", other: "Other" };
   var EXPENSE_TYPES = { shipping: "Shipping", packaging: "Packaging", ads: "Ads / marketing", other: "Other" };
@@ -39,19 +59,29 @@
   }
   function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ""; }
   function pad(n) { return (n < 10 ? "0" : "") + n; }
-  function dateKey(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function dateKey(d) {
+    if (!(d instanceof Date) || isNaN(d.getTime())) return "";
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  }
   function parseKey(k) { var p = k.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
   function addDays(d, n) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); return x; }
   function prettyKey(k) { return parseKey(k).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }); }
   function shortKey(k) { return parseKey(k).toLocaleDateString("en-IN", { day: "numeric", month: "short" }); }
   function orderKey(o) { return dateKey(new Date(o.created_at)); }
   function isActive(o) { return o.status !== "cancelled"; }
-  function itemsOf(o) { return Array.isArray(o.items) ? o.items : []; }
+  function itemsOf(o) {
+    var items = o && o.items;
+    if (typeof items === "string") {
+      try { items = JSON.parse(items); } catch (e) { return []; }
+    }
+    return Array.isArray(items) ? items : [];
+  }
   function qtyOf(o) { return itemsOf(o).reduce(function (s, it) { return s + (Number(it.qty) || 0); }, 0); }
   function sum(list, f) { return list.reduce(function (s, x) { return s + f(x); }, 0); }
 
   function message(text, isError) {
     var el = $("#admin-message");
+    if (!el) { if (text) window.alert(text); return; }
     el.textContent = text || "";
     el.hidden = !text;
     el.className = "notice" + (isError ? " notice--error" : "");
@@ -87,9 +117,13 @@
     return a;
   }
 
+  function expenseDate(e) { return String((e && e.spent_on) || "").slice(0, 10); }
+
   function expensesBetween(fromKey, toKey) {
-    return sum(expenses.filter(function (e) { return (!fromKey || e.spent_on >= fromKey) && (!toKey || e.spent_on <= toKey); }),
-      function (e) { return Number(e.amount) || 0; });
+    return sum(expenses.filter(function (e) {
+      var k = expenseDate(e);
+      return (!fromKey || k >= fromKey) && (!toKey || k <= toKey);
+    }), function (e) { return Number(e.amount) || 0; });
   }
 
   function ordersBetween(fromKey, toKey) {
@@ -113,16 +147,21 @@
   }
 
   /* ---------- views ---------- */
+  function setHidden(sel, hide) {
+    var el = $(sel);
+    if (el) el.hidden = hide;
+  }
+
   function showLogin() {
-    $("#login-form").hidden = false;
-    $("#admin-app").hidden = true;
-    $("#logout").hidden = true;
+    setHidden("#login-form", false);
+    setHidden("#admin-app", true);
+    setHidden("#logout", true);
   }
 
   function showApp() {
-    $("#login-form").hidden = true;
-    $("#admin-app").hidden = false;
-    $("#logout").hidden = false;
+    setHidden("#login-form", true);
+    setHidden("#admin-app", false);
+    setHidden("#logout", false);
     var h = (location.hash || "").replace("#", "");
     if (["dashboard", "orders", "products", "expenses", "reports"].indexOf(h) !== -1) currentTab = h;
     loadAll();
@@ -132,17 +171,21 @@
     currentTab = name;
     $$(".admin-tabs [data-tab]").forEach(function (b) { b.setAttribute("aria-selected", b.getAttribute("data-tab") === name ? "true" : "false"); });
     $$(".admin-panel").forEach(function (p) { p.hidden = p.id !== "tab-" + name; });
-    if (history.replaceState) history.replaceState(null, "", "#" + name);
+    try { if (history.replaceState) history.replaceState(null, "", "#" + name); } catch (e) {}
     renderTab();
   }
 
   function renderTab() {
-    renderCostWarning();
-    if (currentTab === "dashboard") renderDashboard();
-    else if (currentTab === "orders") renderOrders();
-    else if (currentTab === "products") renderProducts();
-    else if (currentTab === "expenses") renderExpenses();
-    else if (currentTab === "reports") renderReport();
+    try {
+      renderCostWarning();
+      if (currentTab === "dashboard") renderDashboard();
+      else if (currentTab === "orders") renderOrders();
+      else if (currentTab === "products") renderProducts();
+      else if (currentTab === "expenses") renderExpenses();
+      else if (currentTab === "reports") renderReport();
+    } catch (err) {
+      message("Couldn't display this tab: " + (err && err.message ? err.message : err), true);
+    }
   }
 
   /* ---------- data loading ---------- */
@@ -151,8 +194,9 @@
     function page(from) {
       return sb.from("orders").select("*").order("created_at", { ascending: false }).range(from, from + 999).then(function (res) {
         if (res.error) throw res.error;
-        all = all.concat(res.data || []);
-        if ((res.data || []).length === 1000) return page(from + 1000);
+        var chunk = Array.isArray(res.data) ? res.data : [];
+        all = all.concat(chunk);
+        if (chunk.length === 1000) return page(from + 1000);
         return all;
       });
     }
@@ -160,18 +204,19 @@
   }
 
   function loadAll() {
-    $("#orders-status").textContent = "Loading…";
+    var st = $("#orders-status");
+    if (st) st.textContent = "Loading…";
     Promise.all([
       fetchAllOrders(),
       sb.from("product_costs").select("product_id, cost"),
       sb.from("expenses").select("*").order("spent_on", { ascending: false }).order("created_at", { ascending: false })
     ]).then(function (r) {
-      orders = r[0];
-      if (r[1].error) throw r[1].error;
-      if (r[2].error) throw r[2].error;
+      orders = Array.isArray(r[0]) ? r[0] : [];
+      if (r[1] && r[1].error) throw r[1].error;
+      if (r[2] && r[2].error) throw r[2].error;
       costs = {};
-      (r[1].data || []).forEach(function (c) { costs[c.product_id] = Number(c.cost); });
-      expenses = r[2].data || [];
+      ((r[1] && r[1].data) || []).forEach(function (c) { if (c && c.product_id) costs[c.product_id] = Number(c.cost); });
+      expenses = (r[2] && r[2].data) || [];
       if (!orders.length) {
         sb.rpc("is_admin").then(function (x) {
           if (x.data === false) message("You're logged in, but this email isn't on the admin list yet, so everything is hidden. See the README to add it.", true);
@@ -181,8 +226,9 @@
       }
       setTab(currentTab);
     }).catch(function (err) {
-      $("#orders-status").textContent = "";
-      message("Couldn't load data: " + (err && err.message ? err.message : err), true);
+      var st2 = $("#orders-status");
+      if (st2) st2.textContent = "";
+      message("Couldn't load data: " + (err && err.message ? err.message : err) + ". You can try Refresh, or log out and in again.", true);
     });
   }
 
@@ -259,6 +305,7 @@
   }
 
   function renderChart() {
+    try {
     var days = [];
     var today = new Date();
     for (var i = 29; i >= 0; i--) days.push(dateKey(addDays(today, -i)));
@@ -300,6 +347,10 @@
         scales: { y: { beginAtZero: true, ticks: { callback: function (v) { return "₹" + v; } } }, x: { ticks: { maxRotation: 60, autoSkip: true } } }
       }
     });
+    } catch (err) {
+      var fb = $("#chart-fallback");
+      if (fb) { fb.hidden = false; fb.textContent = "Couldn't draw the chart. The Reports tab has the same numbers in a table."; }
+    }
   }
 
   // Per-product sales over a list of orders (cancelled ignored)
@@ -432,7 +483,7 @@
     });
   }
 
-  $("#orders-list").addEventListener("change", function (e) {
+  on("#orders-list", "change", function (e) {
     var sel = e.target.closest("select[data-status-for]");
     if (!sel) return;
     sel.disabled = true;
@@ -653,17 +704,17 @@
   function renderExpenses() {
     if (!$("#exp-date").value) $("#exp-date").value = dateKey(new Date());
     var monthKey = dateKey(new Date()).slice(0, 7);
-    var thisMonth = sum(expenses.filter(function (e) { return e.spent_on.slice(0, 7) === monthKey; }), function (e) { return Number(e.amount); });
+    var thisMonth = sum(expenses.filter(function (e) { return expenseDate(e).slice(0, 7) === monthKey; }), function (e) { return Number(e.amount); });
     $("#expenses-status").textContent = expenses.length + " expense" + (expenses.length === 1 ? "" : "s") + " · this month: " + inr(thisMonth);
     $("#expenses-table").innerHTML = expenses.length ?
       '<thead><tr><th>Date</th><th>Type</th><th>Note</th><th class="num">Amount</th><th></th></tr></thead><tbody>' +
       expenses.map(function (e) {
-        return "<tr><td>" + esc(prettyKey(e.spent_on)) + "</td><td>" + esc(EXPENSE_TYPES[e.category] || e.category) + "</td><td>" + esc(e.description || "") +
+        return "<tr><td>" + esc(prettyKey(expenseDate(e))) + "</td><td>" + esc(EXPENSE_TYPES[e.category] || e.category) + "</td><td>" + esc(e.description || "") +
           '</td><td class="num">' + inr(e.amount) + '</td><td><button class="btn btn--outline" type="button" data-del-expense="' + esc(e.id) + '">Delete</button></td></tr>';
       }).join("") + "</tbody>" : "<tbody><tr><td>No expenses yet. Add shipping, packaging or ad costs above and they're subtracted for net profit.</td></tr></tbody>";
   }
 
-  $("#expense-form").addEventListener("submit", function (e) {
+  on("#expense-form", "submit", function (e) {
     e.preventDefault();
     var amount = Math.round(Number($("#exp-amount").value));
     if (!(amount > 0)) return;
@@ -722,7 +773,7 @@
     });
     var catTotals = {};
     expenses.forEach(function (e) {
-      if (by[e.spent_on]) { by[e.spent_on].expenses += Number(e.amount); catTotals[e.category] = (catTotals[e.category] || 0) + Number(e.amount); }
+      var ek = expenseDate(e); if (by[ek]) { by[ek].expenses += Number(e.amount); catTotals[e.category] = (catTotals[e.category] || 0) + Number(e.amount); }
     });
     var rows = days.map(function (k) { by[k].net = by[k].profit - by[k].expenses; return by[k]; });
     var tot = { orders: 0, items: 0, revenue: 0, cost: 0, profit: 0, expenses: 0, net: 0, missingOrders: 0 };
@@ -779,8 +830,14 @@
     downloadCSV(rows, "report-" + rep.range.from + "_to_" + rep.range.to + ".csv");
   }
 
+  function on(sel, ev, fn) {
+    var el = typeof sel === "string" ? $(sel) : sel;
+    if (!el) return;
+    el.addEventListener(ev, fn);
+  }
+
   /* ---------- events ---------- */
-  $(".admin-tabs").addEventListener("click", function (e) {
+  on(".admin-tabs", "click", function (e) {
     var b = e.target.closest("[data-tab]");
     if (b) setTab(b.getAttribute("data-tab"));
   });
@@ -805,9 +862,9 @@
       });
     }
   });
-  $("#order-dialog").addEventListener("click", function (e) { if (e.target === this) closeOrder(); });
-  $("#order-dialog").addEventListener("close", function () { openOrderId = null; });
-  $("#order-dialog").addEventListener("change", function (e) {
+  on("#order-dialog", "click", function (e) { if (e.target === this) closeOrder(); });
+  on("#order-dialog", "close", function () { openOrderId = null; });
+  on("#order-dialog", "change", function (e) {
     var sel = e.target.closest("[data-detail-status]");
     if (!sel) return;
     var id = openOrderId;
@@ -821,22 +878,22 @@
       if (o && openOrderId === id) loadHistory(o);
     });
   });
-  $("#costs-table").addEventListener("keydown", function (e) {
+  on("#costs-table", "keydown", function (e) {
     if (e.key === "Enter" && e.target.classList.contains("cost-input")) { e.preventDefault(); saveCost(e.target.closest("tr")); }
   });
 
-  $("#search").addEventListener("input", renderOrders);
-  $("#status-filter").addEventListener("change", renderOrders);
-  $("#payment-filter").addEventListener("change", renderOrders);
-  $("#refresh").addEventListener("click", loadAll);
-  $("#export-csv").addEventListener("click", exportOrdersCSV);
-  $("#range-select").addEventListener("change", renderReport);
-  $("#range-from").addEventListener("change", renderReport);
-  $("#range-to").addEventListener("change", renderReport);
-  $("#report-csv").addEventListener("click", exportReportCSV);
-  $("#report-print").addEventListener("click", function () { printHTML(reportHTML(buildReport(), true)); });
+  on("#search", "input", renderOrders);
+  on("#status-filter", "change", renderOrders);
+  on("#payment-filter", "change", renderOrders);
+  on("#refresh", "click", loadAll);
+  on("#export-csv", "click", exportOrdersCSV);
+  on("#range-select", "change", renderReport);
+  on("#range-from", "change", renderReport);
+  on("#range-to", "change", renderReport);
+  on("#report-csv", "click", exportReportCSV);
+  on("#report-print", "click", function () { printHTML(reportHTML(buildReport(), true)); });
 
-  $("#login-form").addEventListener("submit", function (e) {
+  on("#login-form", "submit", function (e) {
     e.preventDefault();
     var err = $("#login-error");
     err.hidden = true;
@@ -854,7 +911,7 @@
     });
   });
 
-  $("#logout").addEventListener("click", function () {
+  on("#logout", "click", function () {
     sb.auth.signOut().then(function () {
       orders = []; costs = {}; expenses = [];
       if (chart) { chart.destroy(); chart = null; }
@@ -863,8 +920,13 @@
     });
   });
 
+  // Show the login form immediately so a slow network or a script error
+  // never leaves a blank page. Switch to the dashboard if a session exists.
+  showLogin();
   sb.auth.getSession().then(function (res) {
     if (res.data && res.data.session) showApp();
-    else showLogin();
+  }, function (err) {
+    message("Couldn't check whether you're signed in: " + (err && err.message ? err.message : err) + ". You can try logging in below.", true);
+    showLogin();
   });
 })();

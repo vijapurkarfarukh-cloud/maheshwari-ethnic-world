@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/styles.css?v=20261206b">
 </head>
 <body data-page="admin">
   <header class="site-header">
@@ -28,7 +28,7 @@
     </div>
 
     <div class="container page-body">
-      <form class="form-card admin-login" id="login-form" hidden>
+      <form class="form-card admin-login" id="login-form">
         <h2>Admin login</h2>
         <div class="field">
           <label for="login-email">Email</label>
@@ -42,6 +42,9 @@
         <p class="field-error" id="login-error" hidden></p>
       </form>
 
+      <noscript>
+        <p class="notice notice--error">This admin page needs JavaScript. Please turn it on and refresh.</p>
+      </noscript>
       <p class="notice" id="admin-message" hidden></p>
 
       <section id="admin-app" hidden>
@@ -166,11 +169,26 @@
   <dialog class="admin-dialog" id="order-dialog" aria-label="Order details"></dialog>
   <div id="print-area" aria-hidden="true"></div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
-  <script src="js/config.js"></script>
-  <script src="js/products.js"></script>
-  <script src="js/supabase-config.js"></script>
-  <script src="js/admin.js"></script>
+  <script>
+    window.__adminFatal = function (msg) {
+      var el = document.getElementById("admin-message");
+      if (!el) return;
+      el.hidden = false;
+      el.className = "notice notice--error";
+      el.textContent = msg;
+    };
+    window.addEventListener("error", function (e) {
+      var src = String(e.filename || "");
+      if (/vendor\/(supabase|chart)|admin\.js|config\.js|products\.js|supabase-config/.test(src) || /admin\.js/.test(String(e.message || ""))) {
+        window.__adminFatal("The admin page hit an error: " + (e.message || "unknown") + ". Try a refresh. If it stays blank, clear this site's cached files and open the page again.");
+      }
+    });
+  </script>
+  <script src="js/vendor/supabase.js?v=2.120.0"></script>
+  <script src="js/vendor/chart.umd.min.js?v=4.4.1"></script>
+  <script src="js/config.js?v=20261206b"></script>
+  <script src="js/products.js?v=20261206b"></script>
+  <script src="js/supabase-config.js?v=20261206b"></script>
+  <script src="js/admin.js?v=20261206b"></script>
 </body>
 </html>

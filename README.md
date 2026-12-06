@@ -120,7 +120,7 @@ Every checkout is saved in the Supabase project **maheshwari-ethnic-world** (`vz
 
 ### Admin panel
 
-Open **`admin.html`** (e.g. https://vijapurkarfarukh-cloud.github.io/maheshwari-ethnic-world/admin.html) and log in. It has five tabs:
+Open **`admin.html`** (e.g. https://vijapurkarfarukh-cloud.github.io/maheshwari-ethnic-world/admin.html) and log in. The login form is visible even if the scripts are still loading, so the page shouldn't appear blank. Supabase and Chart.js are stored in `js/vendor/` (no CDN). Script and CSS URLs include a `?v=` cache-bust so phones don't keep an old copy. It has five tabs:
 
 - **Dashboard:** orders, revenue, profit and net profit for today / this week / this month / all time; average order value, new and to-ship counts, unpaid amount, profit margin; a 30-day daily sales chart (Chart.js from a CDN); orders by status; top-selling sarees; recent orders.
 - **Orders:** newest first with a prominent order number (`MEW-XXXXXX`), status and payment badges, search, status and payment filters, call/WhatsApp buttons and a status dropdown. **Details & invoice** opens the full order: customer, address, notes, items with quantity, price, cost and profit, status history (who changed it and when), editable payment status (unpaid/paid), payment method (UPI, COD, bank, cash, other) and a private note. From there you can print an **invoice** or a **packing slip** (no cost or profit is ever printed). CSV export includes payment, cost and profit.
