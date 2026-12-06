@@ -10,9 +10,10 @@ It's plain HTML, CSS and vanilla JavaScript, with no frameworks, no npm and no b
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | Home: hero, intro, collection cards, featured sarees, heritage teaser |
+| `index.html` | Home: hero, intro, runway lookbook section, collection cards, featured sarees, heritage teaser |
 | `shop.html` | Product grid with collection, price and search filters (supports `?category=`) |
-| `product.html` | Product detail (`product.html?id=<product-id>`) |
+| `product.html` | Product detail (`product.html?id=<product-id>&colour=<colour-id>`): on-model photo first, real flat photos as thumbnails |
+| `lookbook.html` | Runway lookbook: every colour on a model, models in a receding line; swipe, arrow keys or buttons; filter by saree |
 | `cart.html` | Cart: change quantities, remove items, subtotal |
 | `checkout.html` | Customer details + order summary → saves the order to Supabase, then opens WhatsApp with the order number |
 | `admin.html` | Admin panel: dashboard, orders, product costs, expenses, reports (login required, hidden from search engines) |
@@ -28,6 +29,7 @@ js/products.js   Product catalogue (window.PRODUCTS), colours and photos
 js/cart.js       Cart API (localStorage key "mew-cart")
 js/main.js       Shared: nav toggle, current link, cart count, footer year, helpers
 js/pages.js      Page-specific logic (chosen by <body data-page="...">)
+js/lookbook.js   Runway lookbook (any element with data-runway)
 ```
 
 ## Editing products
@@ -54,6 +56,7 @@ Open `js/products.js`. Each entry in `window.PRODUCTS` looks like this:
 - **Add a colour:** add a variant to that product (same pattern, different colour, its own photo).
 - **Set a price:** put a whole-rupee number in `price` (for example `8450`). Leave it as `null` to show "Price on request" and an "Ask on WhatsApp" button instead of Add to cart.
 - **Images:** shop photos live in `images/products/`. Use a relative path with no leading `/`. Portrait photos (about 4:5) crop most cleanly on the cards. If an image fails to load, the site shows an "Image coming soon" placeholder.
+- **On-model photos (AI-generated):** `images/products/model/` holds one photo per colour of a model wearing that saree. They were **AI-generated** (Dec 2026) from the real flat photos, so the colours, butis, borders and pallu follow the real sarees, but the model, drape and backdrop are not real photographs and small weave details can differ. The site labels them as AI-styled previews and always keeps the real photos in the gallery. They are attached automatically in `js/products.js` (`MODEL_PHOTO_PREFIX`): file name = prefix + colour id, e.g. `leaf-buti-teal.jpg`. A colour without an on-model photo simply shows its flat photo. To add one for a new colour, save a 3:4 portrait (about 864x1152, JPEG quality ~80) with the matching name.
 - **Featured on Home:** the four featured sarees are set by the `data-featured-products` attribute in `index.html`, as a comma-separated list of product ids.
 
 Prices, when set, are displayed in INR with Indian digit grouping (e.g. ₹18,500).

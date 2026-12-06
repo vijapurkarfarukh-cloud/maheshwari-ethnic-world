@@ -106,6 +106,29 @@ window.PRODUCTS = [
   }
 ];
 
+// On-model photos (AI-styled previews made from the real flat photos, Dec 2026).
+// Each variant gets .model and .flat; the on-model photo is shown first and the
+// real flat photos follow it in the gallery. Variants without one keep their flats.
+window.MODEL_PHOTO_PREFIX = {
+  "arrow-buti-colour-block": "arrow-buti-",
+  "diamond-buti-tissue-pallu": "diamond-buti-",
+  "golden-leaf-buti-tissue-pallu": "leaf-buti-",
+  "emerald-chevron-border": { emerald: "emerald-chevron" },
+  "ivory-rani-pink-floral-buti": { "ivory-rani-pink": "floral-ivory-rani" }
+};
+(window.PRODUCTS || []).forEach(function (p) {
+  var rule = window.MODEL_PHOTO_PREFIX[p.id];
+  if (!rule) return;
+  (p.variants || []).forEach(function (variant) {
+    var file = typeof rule === "string" ? rule + variant.id : rule[variant.id];
+    if (!file) return;
+    variant.flat = variant.images.slice();
+    variant.model = "images/products/model/" + file + ".jpg";
+    variant.images = [variant.model].concat(variant.flat);
+    variant.image = variant.model;
+  });
+});
+
 // Convenience fields so older code that reads .image / .colour still works.
 (window.PRODUCTS || []).forEach(function (p) {
   var first = p.variants && p.variants[0];

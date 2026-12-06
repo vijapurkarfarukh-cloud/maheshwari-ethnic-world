@@ -136,7 +136,7 @@
       var imgs = photos();
       if (imgs.length < 2) return "";
       return '<div class="product-thumbs" role="list">' + imgs.map(function (src, i) {
-        return '<button type="button" class="product-thumb' + (i === photoIndex ? " is-selected" : "") + '" data-photo="' + i + '" aria-label="Photo ' + (i + 1) + '">' +
+        return '<button type="button" class="product-thumb' + (i === photoIndex ? " is-selected" : "") + '" data-photo="' + i + '" aria-label="' + (current && src === current.model ? "On-model preview" : "Photo " + (i + 1)) + '">' +
           '<img src="' + esc(src) + '" alt=""></button>';
       }).join("") + "</div>";
     }
@@ -173,9 +173,10 @@
       }
       root.innerHTML =
         '<div class="product-detail__media">' +
-          '<div class="img-frame product-detail__frame">' +
+          '<div class="img-frame product-detail__frame' + (current && img === current.model ? " is-model" : "") + '">' +
             '<img id="product-photo" src="' + esc(img) + '" alt="' + esc(product.name + (colourName ? ", " + colourName : "") + " " + product.fabric + " saree") + '" width="800" height="1000">' +
           "</div>" +
+          (current && current.model && img === current.model ? '<p class="product-detail__ai-note">On-model preview (AI-styled from our real photo). The real saree photos are in the thumbnails.</p>' : "") +
           thumbs() +
         "</div>" +
         '<div class="product-detail__info">' +
