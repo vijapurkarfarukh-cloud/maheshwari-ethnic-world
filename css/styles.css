@@ -1486,3 +1486,105 @@ a:hover {
 .admin-order summary { cursor: pointer; color: var(--gold-text); font-weight: 600; }
 .admin-order__items { margin: 8px 0; padding-left: 18px; }
 .admin-order__items span { color: var(--muted); }
+
+/* ==========================================================================
+   Admin panel v2: tabs, dashboard, tables, order detail, print
+   ========================================================================== */
+.admin-tabs { display: flex; gap: 6px; overflow-x: auto; border-bottom: 2px solid var(--line); margin-bottom: 18px; padding-bottom: 0; -webkit-overflow-scrolling: touch; }
+.admin-tabs button { flex: 0 0 auto; background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -2px; padding: 10px 14px; font: inherit; font-weight: 600; color: var(--muted); cursor: pointer; white-space: nowrap; }
+.admin-tabs button[aria-selected="true"] { color: var(--maroon); border-bottom-color: var(--maroon); }
+.admin-tabs button:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+.admin-panel[hidden] { display: none; }
+.admin-card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 16px; box-shadow: var(--shadow); }
+.admin-card h2, .admin-card h3 { margin: 0 0 10px; font-size: 1.2rem; }
+.admin-card .hint { color: var(--muted); margin: 0 0 12px; }
+.admin-two { display: grid; gap: 16px; grid-template-columns: 1fr; }
+@media (min-width: 800px) { .admin-two { grid-template-columns: 1fr 1fr; } }
+.admin-kpis { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin-bottom: 16px; }
+.admin-kpi { background: var(--ivory); border: 1px solid var(--line); border-top: 4px solid var(--maroon); border-radius: var(--radius); padding: 12px 16px; }
+.admin-kpi h3 { margin: 0 0 8px; font-size: 1.15rem; color: var(--maroon); }
+.admin-kpi__row { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; padding: 3px 0; }
+.admin-kpi__row small { display: block; color: var(--muted); font-size: 0.8rem; }
+.admin-kpi__row strong { font-size: 1.1rem; white-space: nowrap; }
+.admin-chart { position: relative; height: 280px; }
+.admin-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.admin-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.admin-table th, .admin-table td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.admin-table thead th { color: var(--muted); font-weight: 600; white-space: nowrap; }
+.admin-table tfoot th { border-top: 2px solid var(--maroon); border-bottom: 0; }
+.admin-table .num { text-align: right; white-space: nowrap; }
+.admin-table small { display: block; color: var(--muted); }
+.admin-table .cost-input { width: 110px; padding: 6px 8px; border: 1px solid var(--line); border-radius: var(--radius); font: inherit; }
+.cost-saved { color: var(--green-wa); font-size: 0.85rem; }
+.warn, .warn-note { color: var(--error); }
+.warn-note { margin: 8px 0 0; font-size: 0.95rem; }
+.admin-bar { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
+.admin-bar__label { width: 90px; flex: none; }
+.admin-bar__track { flex: 1; background: var(--ivory); border-radius: 99px; height: 12px; overflow: hidden; }
+.admin-bar__fill { display: block; height: 100%; background: var(--gold); border-radius: 99px; }
+.admin-bar__fill--new { background: var(--maroon); }
+.admin-bar__fill--shipped { background: #23406B; }
+.admin-bar__fill--delivered { background: var(--green-wa); }
+.admin-bar__fill--cancelled { background: #9a9a9a; }
+.admin-recent { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 10px 2px; font: inherit; cursor: pointer; }
+.admin-recent span:nth-child(2) { flex: 1 1 200px; color: var(--muted); }
+.admin-recent:hover { background: var(--ivory); }
+.badge { display: inline-block; padding: 2px 9px; border-radius: 99px; font-size: 0.8rem; font-weight: 600; background: var(--ivory); border: 1px solid var(--line); color: var(--charcoal); margin-right: 4px; }
+.badge--new { background: #F6E3E6; color: var(--maroon); border-color: #E3B8C0; }
+.badge--shipped { background: #E4EAF4; color: #23406B; border-color: #B9C7E0; }
+.badge--delivered, .badge--paid { background: var(--success-bg); color: var(--green-wa); border-color: #BBD8C3; }
+.badge--unpaid { background: #FBEDEB; color: var(--error); border-color: #EBC2BD; }
+.badge--cancelled { background: #eee; color: #666; }
+.admin-order__code { font-size: 1.35rem; font-family: var(--font-heading); color: var(--maroon); letter-spacing: 0.02em; display: block; }
+.admin-order__date { display: block; }
+.admin-order__summary { margin: 0 0 6px; color: var(--muted); font-size: 0.95rem; }
+.admin-order__profit { margin: 0 0 10px; }
+.admin-filters--orders { grid-template-columns: 1fr 1fr; }
+.admin-filters--orders .field:first-child, .admin-filters--orders .filters-actions { grid-column: 1 / -1; }
+@media (min-width: 800px) { .admin-filters--orders { grid-template-columns: 2fr 1fr 1fr auto; } .admin-filters--orders .field:first-child, .admin-filters--orders .filters-actions { grid-column: auto; } }
+.admin-filters--reports { grid-template-columns: 1fr; }
+@media (min-width: 700px) { .admin-filters--reports { grid-template-columns: 1fr 1fr 1fr auto; } }
+.admin-expense-grid { display: grid; gap: 0 14px; grid-template-columns: 1fr 1fr; }
+@media (min-width: 800px) { .admin-expense-grid { grid-template-columns: 1fr 1fr 1fr 2fr; } }
+
+.admin-dialog { width: min(920px, 96vw); max-height: 94vh; padding: 0; border: 0; border-radius: var(--radius); background: var(--offwhite); color: var(--charcoal); box-shadow: 0 10px 40px rgba(0,0,0,0.35); }
+.admin-dialog::backdrop { background: rgba(30, 10, 14, 0.55); }
+.admin-dialog__inner { padding: 16px; }
+.admin-dialog__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+.admin-dialog__label { color: var(--muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; }
+.admin-dialog__code { margin: 0; font-size: 2rem; color: var(--maroon); }
+.admin-detail-grid { display: grid; gap: 16px; grid-template-columns: 1fr; }
+@media (min-width: 760px) { .admin-detail-grid { grid-template-columns: 1fr 1fr; } }
+.admin-detail-grid .admin-card p { margin: 0 0 6px; }
+.admin-dialog textarea, .admin-dialog select { width: 100%; }
+.admin-dialog__actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.admin-timeline { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 3px solid var(--gold); }
+.admin-timeline li { margin: 0 0 10px; }
+.admin-timeline span { display: block; color: var(--muted); font-size: 0.9rem; }
+
+/* Printable invoice / packing slip / report (only shown while printing) */
+#print-area { display: none; }
+.doc { font-family: "Source Sans 3", Arial, sans-serif; color: #000; max-width: 780px; margin: 0 auto; font-size: 14px; }
+.doc__top { display: flex; justify-content: space-between; gap: 20px; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 14px; }
+.doc h1 { font-family: var(--font-heading); font-size: 24px; margin: 0 0 4px; }
+.doc h2 { font-size: 20px; margin: 0 0 4px; text-align: right; }
+.doc h3 { font-size: 14px; text-transform: uppercase; margin: 0 0 4px; }
+.doc p { margin: 0 0 8px; }
+.doc__title p { text-align: right; }
+.doc__cols { display: flex; gap: 30px; margin-bottom: 14px; }
+.doc__cols > div { flex: 1; }
+.doc__table, .doc .admin-table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
+.doc__table th, .doc__table td, .doc .admin-table th, .doc .admin-table td { border: 1px solid #888; padding: 6px 8px; text-align: left; }
+.doc .num { text-align: right; }
+.doc__check { font-size: 20px; text-align: center; }
+.doc__thanks { margin-top: 24px; text-align: center; }
+.doc .admin-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.doc .admin-stat { border: 1px solid #888; background: #fff; padding: 6px; }
+.doc .admin-stat__value { font-size: 16px; color: #000; }
+.doc .admin-card { box-shadow: none; border: 0; padding: 0; }
+@media print {
+  body.print-mode > *:not(#print-area) { display: none !important; }
+  body.print-mode #print-area { display: block; }
+  body.print-mode { background: #fff; }
+  @page { margin: 12mm; }
+}

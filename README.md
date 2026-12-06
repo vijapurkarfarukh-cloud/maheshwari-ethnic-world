@@ -15,7 +15,7 @@ It's plain HTML, CSS and vanilla JavaScript, with no frameworks, no npm and no b
 | `product.html` | Product detail (`product.html?id=<product-id>`) |
 | `cart.html` | Cart: change quantities, remove items, subtotal |
 | `checkout.html` | Customer details + order summary → saves the order to Supabase, then opens WhatsApp with the order number |
-| `admin.html` | Orders admin (login required, hidden from search engines) |
+| `admin.html` | Admin panel: dashboard, orders, product costs, expenses, reports (login required, hidden from search engines) |
 | `about.html` | Maheshwari weaving heritage |
 | `contact.html` | Contact details (placeholders), preview contact form, WhatsApp button |
 
@@ -23,7 +23,7 @@ It's plain HTML, CSS and vanilla JavaScript, with no frameworks, no npm and no b
 css/styles.css   All styles, commented by section
 js/config.js     WhatsApp number, brand name, contact details
 js/supabase-config.js  Supabase URL + public (publishable) key for orders
-js/admin.js      Orders admin page logic
+js/admin.js      Admin panel logic (dashboard, orders, costs, expenses, reports)
 js/products.js   Product catalogue (window.PRODUCTS) + collection names
 js/cart.js       Cart API (localStorage key "mew-cart")
 js/main.js       Shared: nav toggle, current link, cart count, footer year, helpers
@@ -118,9 +118,19 @@ Every checkout is saved in the Supabase project **maheshwari-ethnic-world** (`vz
 - **Security (Row Level Security):** visitors can only *insert* new orders (status is always `new`; phone, PIN, sizes and totals are checked). Nobody can read, change or delete orders unless they are logged in **and** their email is in the `public.admins` table. The key in `js/supabase-config.js` is the public key and is safe to publish.
 - The schema is in `supabase/schema.sql`.
 
-### Orders admin page
+### Admin panel
 
-Open **`admin.html`** (e.g. https://vijapurkarfarukh-cloud.github.io/maheshwari-ethnic-world/admin.html). It shows orders newest first, today's orders and revenue, search, a status filter, call/WhatsApp buttons, expandable items, a status dropdown that saves instantly, and CSV export of the current view.
+Open **`admin.html`** (e.g. https://vijapurkarfarukh-cloud.github.io/maheshwari-ethnic-world/admin.html) and log in. It has five tabs:
+
+- **Dashboard:** orders, revenue, profit and net profit for today / this week / this month / all time; average order value, new and to-ship counts, unpaid amount, profit margin; a 30-day daily sales chart (Chart.js from a CDN); orders by status; top-selling sarees; recent orders.
+- **Orders:** newest first with a prominent order number (`MEW-XXXXXX`), status and payment badges, search, status and payment filters, call/WhatsApp buttons and a status dropdown. **Details & invoice** opens the full order: customer, address, notes, items with quantity, price, cost and profit, status history (who changed it and when), editable payment status (unpaid/paid), payment method (UPI, COD, bank, cash, other) and a private note. From there you can print an **invoice** or a **packing slip** (no cost or profit is ever printed). CSV export includes payment, cost and profit.
+- **Products & costs:** type the cost price of each saree and press Save (or Enter). Leave it empty if unknown.
+- **Expenses:** add shipping, packaging, ads or other expenses; they're subtracted to give net profit.
+- **Reports:** pick Today, Yesterday, Last 7 / 30 days, This month or a custom range for a daily table (date, orders, items, revenue, cost, profit, expenses, net), product-wise sales and expenses by type. Export it as CSV or print it.
+
+**How profit is calculated.** Revenue is the order total. Cost is each item's cost price × quantity. Profit = revenue − cost, counting every order that is **not cancelled**. Net profit = profit − expenses in the same period. Sarees with no cost price are flagged with a warning (⚠), because their profit is overstated until you enter a cost. Costs are looked up when you view the numbers, so changing a cost price re-calculates past orders as well. Dates use the time zone of the browser you view the admin in.
+
+**Database (all admin-only through RLS, see `supabase/schema.sql`):** `orders` gained `payment_status`, `payment_method` and `admin_notes`; new tables `order_status_history` (filled by a trigger), `product_costs` (key = product `id` from `js/products.js`) and `expenses`. Visitors have no access to any of them; the public key can still only insert new orders.
 
 ### Setting up your admin login (one time)
 
@@ -129,3 +139,4 @@ Open **`admin.html`** (e.g. https://vijapurkarfarukh-cloud.github.io/maheshwari-
    `insert into public.admins (email) values ('you@example.com');` (lowercase).
 3. Turn off public sign-ups: **Authentication → Sign In / Providers → "Allow new users to sign up" → off**. (Only listed admins can see orders anyway, but this keeps the user list clean.)
 4. Log in on `admin.html`.
+5. Open **Products & costs** and enter a cost price for each saree, so profit is accurate.

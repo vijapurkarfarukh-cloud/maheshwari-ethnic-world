@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>Orders admin | Maheshwari Ethnic World</title>
+  <title>Admin | Maheshwari Ethnic World</title>
   <meta name="theme-color" content="#6B1D2A">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,7 +22,7 @@
   <main id="main">
     <div class="page-header">
       <div class="container">
-        <h1>Orders</h1>
+        <h1>Admin</h1>
         <div class="ornament" aria-hidden="true"><span></span></div>
       </div>
     </div>
@@ -44,43 +44,132 @@
 
       <p class="notice" id="admin-message" hidden></p>
 
-      <section id="orders-view" hidden>
-        <div class="admin-stats">
-          <div class="admin-stat"><span class="admin-stat__label">Orders today</span><span class="admin-stat__value" id="stat-today-count">0</span></div>
-          <div class="admin-stat"><span class="admin-stat__label">Revenue today</span><span class="admin-stat__value" id="stat-today-revenue">&#8377;0</span></div>
-          <div class="admin-stat"><span class="admin-stat__label">New / to confirm</span><span class="admin-stat__value" id="stat-new">0</span></div>
+      <section id="admin-app" hidden>
+        <nav class="admin-tabs" role="tablist" aria-label="Admin sections">
+          <button type="button" role="tab" data-tab="dashboard" aria-selected="true">Dashboard</button>
+          <button type="button" role="tab" data-tab="orders" aria-selected="false">Orders</button>
+          <button type="button" role="tab" data-tab="products" aria-selected="false">Products &amp; costs</button>
+          <button type="button" role="tab" data-tab="expenses" aria-selected="false">Expenses</button>
+          <button type="button" role="tab" data-tab="reports" aria-selected="false">Reports</button>
+        </nav>
+        <p class="shop-status" id="cost-warning" hidden></p>
+
+        <!-- Dashboard -->
+        <div class="admin-panel" id="tab-dashboard" role="tabpanel">
+          <div class="admin-kpis" id="kpi-periods"></div>
+          <div class="admin-stats" id="kpi-extra"></div>
+          <div class="admin-card">
+            <h2>Daily sales &mdash; last 30 days</h2>
+            <div class="admin-chart"><canvas id="sales-chart" aria-label="Daily sales chart" role="img"></canvas></div>
+            <p class="shop-status" id="chart-fallback" hidden>Chart couldn't load (offline?). The Reports tab has the same numbers in a table.</p>
+          </div>
+          <div class="admin-two">
+            <div class="admin-card"><h2>Orders by status</h2><div id="status-breakdown"></div></div>
+            <div class="admin-card"><h2>Top-selling sarees</h2><div class="admin-scroll"><table class="admin-table" id="top-products"></table></div></div>
+          </div>
+          <div class="admin-card"><h2>Recent orders</h2><div id="recent-orders"></div></div>
         </div>
 
-        <div class="filters admin-filters">
-          <div class="field">
-            <label for="search">Search</label>
-            <input id="search" type="search" placeholder="Order no, name, phone, city…">
+        <!-- Orders -->
+        <div class="admin-panel" id="tab-orders" role="tabpanel" hidden>
+          <div class="admin-stats">
+            <div class="admin-stat"><span class="admin-stat__label">Orders today</span><span class="admin-stat__value" id="stat-today-count">0</span></div>
+            <div class="admin-stat"><span class="admin-stat__label">Revenue today</span><span class="admin-stat__value" id="stat-today-revenue">&#8377;0</span></div>
+            <div class="admin-stat"><span class="admin-stat__label">New / to confirm</span><span class="admin-stat__value" id="stat-new">0</span></div>
           </div>
-          <div class="field">
-            <label for="status-filter">Status</label>
-            <select id="status-filter">
-              <option value="">All</option>
-              <option value="new">New</option>
-              <option value="confirmed">Confirmed</option>
-              <option value="shipped">Shipped</option>
-              <option value="delivered">Delivered</option>
-              <option value="cancelled">Cancelled</option>
-            </select>
+          <div class="filters admin-filters admin-filters--orders">
+            <div class="field">
+              <label for="search">Search</label>
+              <input id="search" type="search" placeholder="Order no, name, phone, city…">
+            </div>
+            <div class="field">
+              <label for="status-filter">Status</label>
+              <select id="status-filter">
+                <option value="">All</option>
+                <option value="new">New</option>
+                <option value="confirmed">Confirmed</option>
+                <option value="shipped">Shipped</option>
+                <option value="delivered">Delivered</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="payment-filter">Payment</label>
+              <select id="payment-filter">
+                <option value="">All</option>
+                <option value="unpaid">Unpaid</option>
+                <option value="paid">Paid</option>
+              </select>
+            </div>
+            <div class="filters-actions">
+              <button class="btn btn--outline" type="button" id="refresh">Refresh</button>
+              <button class="btn btn--gold" type="button" id="export-csv">Export CSV</button>
+            </div>
           </div>
-          <div class="filters-actions">
-            <button class="btn btn--outline" type="button" id="refresh">Refresh</button>
-            <button class="btn btn--gold" type="button" id="export-csv">Export CSV</button>
+          <p class="shop-status" id="orders-status" aria-live="polite"></p>
+          <div class="admin-orders" id="orders-list"></div>
+        </div>
+
+        <!-- Products & costs -->
+        <div class="admin-panel" id="tab-products" role="tabpanel" hidden>
+          <div class="admin-card">
+            <h2>Cost price per saree</h2>
+            <p class="hint">Enter what each saree costs you (whole rupees). Profit = selling price &minus; this cost, for every order that isn't cancelled. Leave empty if unknown. Costs apply to all orders, past and future, so changing one re-calculates old profit too.</p>
+            <div class="admin-scroll"><table class="admin-table" id="costs-table"></table></div>
           </div>
         </div>
 
-        <p class="shop-status" id="orders-status" aria-live="polite"></p>
-        <div class="admin-orders" id="orders-list"></div>
+        <!-- Expenses -->
+        <div class="admin-panel" id="tab-expenses" role="tabpanel" hidden>
+          <form class="admin-card admin-expense-form" id="expense-form">
+            <h2>Add an expense</h2>
+            <div class="admin-expense-grid">
+              <div class="field"><label for="exp-date">Date</label><input id="exp-date" type="date" required></div>
+              <div class="field"><label for="exp-category">Type</label>
+                <select id="exp-category"><option value="shipping">Shipping</option><option value="packaging">Packaging</option><option value="ads">Ads / marketing</option><option value="other">Other</option></select></div>
+              <div class="field"><label for="exp-amount">Amount (&#8377;)</label><input id="exp-amount" type="number" min="1" step="1" inputmode="numeric" required></div>
+              <div class="field"><label for="exp-desc">Note (optional)</label><input id="exp-desc" type="text" maxlength="200"></div>
+            </div>
+            <button class="btn btn--primary" type="submit">Add expense</button>
+          </form>
+          <p class="shop-status" id="expenses-status"></p>
+          <div class="admin-card"><div class="admin-scroll"><table class="admin-table" id="expenses-table"></table></div></div>
+        </div>
+
+        <!-- Reports -->
+        <div class="admin-panel" id="tab-reports" role="tabpanel" hidden>
+          <div class="filters admin-filters admin-filters--reports">
+            <div class="field">
+              <label for="range-select">Period</label>
+              <select id="range-select">
+                <option value="today">Today</option>
+                <option value="yesterday">Yesterday</option>
+                <option value="7d">Last 7 days</option>
+                <option value="30d" selected>Last 30 days</option>
+                <option value="month">This month</option>
+                <option value="custom">Custom range</option>
+              </select>
+            </div>
+            <div class="field" id="range-from-wrap" hidden><label for="range-from">From</label><input id="range-from" type="date"></div>
+            <div class="field" id="range-to-wrap" hidden><label for="range-to">To</label><input id="range-to" type="date"></div>
+            <div class="filters-actions">
+              <button class="btn btn--gold" type="button" id="report-csv">Export CSV</button>
+              <button class="btn btn--outline" type="button" id="report-print">Print</button>
+            </div>
+          </div>
+          <div id="report-body"></div>
+        </div>
       </section>
     </div>
   </main>
 
+  <dialog class="admin-dialog" id="order-dialog" aria-label="Order details"></dialog>
+  <div id="print-area" aria-hidden="true"></div>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
   <script src="js/config.js"></script>
+  <script src="js/products.js"></script>
   <script src="js/supabase-config.js"></script>
   <script src="js/admin.js"></script>
 </body>
