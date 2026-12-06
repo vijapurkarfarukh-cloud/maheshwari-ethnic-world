@@ -1739,6 +1739,7 @@ body:not([data-page="admin"]) {
   background: var(--cream);
   letter-spacing: 0.01em;
 }
+html:has(body:not([data-page="admin"])) { --header-h: 72px; }
 body:not([data-page="admin"]) h1,
 body:not([data-page="admin"]) h2,
 body:not([data-page="admin"]) h3,
@@ -1840,6 +1841,7 @@ body:not([data-page="admin"]) .site-nav a {
 }
 @media (min-width: 860px) {
   body:not([data-page="admin"]) { --header-h: 112px; }
+  html:has(body:not([data-page="admin"])) { --header-h: 112px; }
   body:not([data-page="admin"]) .header-top-inner {
     grid-template-columns: 1fr auto 1fr;
     min-height: 78px;
