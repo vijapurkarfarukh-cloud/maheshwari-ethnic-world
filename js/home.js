@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Home page: hero drape carousel, collection slider, "choose your shade".
+   Home page: hero drape carousel, one-look-per-screen sequence, "choose your shade".
    ========================================================================== */
 (function () {
   "use strict";
@@ -97,55 +97,50 @@
     show(0, true);
   }
 
-  /* ---------- Discover the collection (Swiper, with a simple fallback) ---------- */
-  function collectionCards() {
-    var first = [], second = [];
-    window.PRODUCTS.forEach(function (p) {
-      var vs = MEW.variantsOf(p).filter(function (v) { return v.image; });
-      if (vs[0]) first.push({ product: p, variant: vs[0] });
-      if (vs[1]) second.push({ product: p, variant: vs[1] });
-    });
-    return first.concat(second);
-  }
+  /* ---------- One look per screen ---------- */
+  var LOOKS = [
+    { id: "ivory-rani-pink-floral-buti", colour: "ivory-rani-pink" },
+    { id: "golden-leaf-buti-tissue-pallu", colour: "magenta" },
+    { id: "arrow-buti-colour-block", colour: "ivory-aqua" },
+    { id: "emerald-chevron-border", colour: "emerald" },
+    { id: "diamond-buti-tissue-pallu", colour: "teal" },
+    { id: "golden-leaf-buti-tissue-pallu", colour: "maroon" },
+    { id: "arrow-buti-colour-block", colour: "ivory-rust" },
+    { id: "diamond-buti-tissue-pallu", colour: "royal-blue" }
+  ];
 
-  function initCollection() {
-    var wrap = document.querySelector("[data-collection-slider]");
-    if (!wrap) return;
-    var list = wrap.querySelector(".swiper-wrapper");
-    if (!list) return;
-    list.innerHTML = collectionCards().map(function (c) {
-      var p = c.product, v = c.variant;
+  function pad(n) { return n < 10 ? "0" + n : "" + n; }
+
+  function initLooks() {
+    var host = document.querySelector("[data-looks]");
+    if (!host) return;
+    var items = [];
+    LOOKS.forEach(function (l) {
+      var p = MEW.findProduct(l.id);
+      var v = p ? MEW.findVariant(p, l.colour) : null;
+      var src = v && (v.model || v.image);
+      if (p && v && src) items.push({ p: p, v: v, src: src });
+    });
+    host.innerHTML = items.map(function (it, i) {
+      var p = it.p, v = it.v;
       var href = MEW.productURL(p.id, v.id);
-      return '<article class="swiper-slide lux-card">' +
-        '<a class="lux-card__media" href="' + href + '" tabindex="-1" aria-hidden="true">' +
-          '<img src="' + esc(v.image) + '" alt="" loading="lazy" width="864" height="1152">' +
+      var priced = MEW.hasPrice(p);
+      return '<article class="look' + (i % 2 ? " look--flip" : "") + '" data-look aria-label="' + esc(p.name + ", " + v.name) + '">' +
+        '<a class="look__media" href="' + href + '" tabindex="-1" aria-hidden="true">' +
+          '<img src="' + esc(it.src) + '" alt="' + esc(p.name + " in " + v.name + ", worn by a model") + '" width="864" height="1152" decoding="async"' +
+          (i < 1 ? "" : ' loading="lazy"') + ">" +
         "</a>" +
-        '<div class="lux-card__body">' +
-          '<p class="lux-card__cat">' + esc(MEW.categoryLabel(p.category)) + "</p>" +
-          '<h3 class="lux-card__title"><a href="' + href + '">' + esc(p.name) + "</a></h3>" +
-          '<p class="lux-card__colour">' + esc(v.name) + "</p>" +
-          '<p class="lux-card__price' + (MEW.hasPrice(p) ? "" : " lux-card__price--request") + '">' + esc(MEW.formatPrice(p)) + "</p>" +
-          '<a class="lux-card__cta" href="' + href + '">View saree <span aria-hidden="true">&rarr;</span></a>' +
+        '<div class="look__body">' +
+          '<p class="look__count">' + pad(i + 1) + " / " + pad(items.length) + "</p>" +
+          '<p class="eyebrow">' + esc(MEW.categoryLabel(p.category)) + "</p>" +
+          '<h3 class="look__title"><a href="' + href + '">' + esc(p.name) + "</a></h3>" +
+          '<p class="look__colour">' + esc(v.name) + "</p>" +
+          '<p class="look__price' + (priced ? "" : " look__price--request") + '">' + esc(MEW.formatPrice(p)) + "</p>" +
+          '<a class="btn btn--primary" href="' + href + '">View saree <span aria-hidden="true">&rarr;</span></a>' +
         "</div></article>";
     }).join("");
-
-    if (window.Swiper) {
-      new window.Swiper(wrap, {
-        slidesPerView: 1.15,
-        spaceBetween: 18,
-        speed: 550,
-        watchOverflow: true,
-        navigation: {
-          nextEl: wrap.querySelector(".lux-slider__next"),
-          prevEl: wrap.querySelector(".lux-slider__prev")
-        },
-        breakpoints: {
-          600: { slidesPerView: 2.15, spaceBetween: 22 },
-          900: { slidesPerView: 3.15, spaceBetween: 24 },
-          1100: { slidesPerView: 4, spaceBetween: 28 }
-        }
-      });
-    }
+    // Let motion.js pick up the new elements.
+    if (window.__mewObserveLooks) window.__mewObserveLooks();
   }
 
   /* ---------- Choose your shade: Golden Leaf Buti (most colours) ---------- */
@@ -206,6 +201,6 @@
   }
 
   initHero();
-  initCollection();
+  initLooks();
   initShades();
 })();

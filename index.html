@@ -9,8 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Montserrat:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="css/vendor/swiper-bundle.min.css?v=11">
-  <link rel="stylesheet" href="css/styles.css?v=20261206g">
+  <link rel="stylesheet" href="css/styles.css?v=20261206h">
 </head>
 <body data-page="home">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -46,6 +45,11 @@
 
   <main id="main">
     <section class="lux-hero" aria-labelledby="hero-title" data-hero-carousel>
+      <picture class="lux-hero__bg" aria-hidden="true">
+        <source media="(max-width: 700px)" srcset="images/maheshwar-fort-900.webp">
+        <img src="images/maheshwar-fort-1920.webp" width="1920" height="1272" alt="" fetchpriority="high" decoding="async">
+      </picture>
+      <div class="lux-hero__veil" aria-hidden="true"></div>
       <div class="container lux-hero__grid">
         <div class="lux-hero__copy" data-reveal>
           <p class="eyebrow">Maheshwar &middot; Madhya Pradesh</p>
@@ -56,7 +60,7 @@
         <div class="lux-hero__stage">
           <button type="button" class="lux-hero__nav lux-hero__prev" data-hero-prev aria-label="Previous saree">&larr;</button>
           <div class="lux-hero__frame">
-            <img data-hero-image src="images/hero/floral-ivory-rani.jpg" width="864" height="1152" alt="Ivory and rani pink floral buti saree draped on a stand">
+            <img data-hero-image src="images/hero/floral-ivory-rani.jpg" width="864" height="1152" decoding="async" alt="Ivory and rani pink floral buti saree draped on a stand">
           </div>
           <button type="button" class="lux-hero__nav lux-hero__next" data-hero-next aria-label="Next saree">&rarr;</button>
           <div class="lux-hero__dots" data-hero-dots></div>
@@ -68,36 +72,19 @@
       </div>
     </section>
 
-    <section class="section lux-discover" aria-labelledby="discover-title">
-      <div class="container">
-        <div class="lux-section-head" data-reveal>
-          <p class="eyebrow">The collection</p>
-          <h2 id="discover-title">Discover the collection</h2>
-          <p class="lead">Every colour you see is a real saree from the shop. Prices are on request until we list them.</p>
-        </div>
-        <div class="swiper lux-slider" data-collection-slider data-reveal>
-          <button type="button" class="lux-slider__nav lux-slider__prev" aria-label="Previous sarees">&larr;</button>
-          <div class="swiper-wrapper"></div>
-          <button type="button" class="lux-slider__nav lux-slider__next" aria-label="Next sarees">&rarr;</button>
-        </div>
-        <p class="section-cta"><a class="btn btn--outline" href="shop.html">View all sarees</a></p>
+    <section class="looks" aria-labelledby="looks-title">
+      <div class="looks__intro container" data-reveal>
+        <p class="eyebrow">The collection</p>
+        <h2 id="looks-title">One look at a time</h2>
+        <p class="lead">Every saree here is a real piece from the shop, shown on a model. Scroll to see the next one. Prices are on request until we list them.</p>
       </div>
-    </section>
-
-    <section class="section lux-process" aria-labelledby="process-title">
-      <div class="container container--narrow" data-reveal>
-        <p class="eyebrow">The craft</p>
-        <h2 id="process-title">From thread to drape</h2>
-        <p class="lead">Maheshwari weaving grew on the banks of the Narmada. A familiar handloom path is yarn, colour, weave, border and pallu, then a finished saree &mdash; light enough for every day. We choose pieces from that craft; these words describe the tradition, not a workshop of our own.</p>
-        <ol class="lux-process__path">
-          <li>Yarn</li>
-          <li>Colour</li>
-          <li>Weave</li>
-          <li>Border</li>
-          <li>Pallu</li>
-          <li>Finished saree</li>
-        </ol>
-      </div>
+      <div class="looks__list" data-looks></div>
+      <p class="section-cta looks__cta">
+        <a class="btn btn--outline" href="shop.html">View all sarees</a>
+        <a class="btn btn--outline" href="shop.html?category=festive-wedding">Festive</a>
+        <a class="btn btn--outline" href="shop.html?category=cotton">Cotton</a>
+        <a class="btn btn--outline" href="shop.html?category=maheshwari-silk">Maheshwari silk look</a>
+      </p>
     </section>
 
     <section class="section lux-shades" aria-labelledby="shade-title" data-shade-picker="golden-leaf-buti-tissue-pallu">
@@ -114,68 +101,42 @@
             <a class="btn btn--primary" data-shade-link href="product.html?id=golden-leaf-buti-tissue-pallu">View this colour</a>
           </div>
           <figure class="lux-shade__preview">
-            <img data-shade-image src="images/products/model/leaf-buti-royal-blue.jpg" width="864" height="1152" alt="Golden Leaf Buti Tissue Pallu Saree">
+            <img data-shade-image src="images/products/model/leaf-buti-royal-blue.jpg" width="864" height="1152" alt="Golden Leaf Buti Tissue Pallu Saree" loading="lazy" decoding="async">
           </figure>
         </div>
       </div>
     </section>
 
-    <section class="section lux-moments" aria-labelledby="moments-title">
-      <div class="container">
-        <div class="lux-section-head" data-reveal>
-          <p class="eyebrow">Occasions</p>
-          <h2 id="moments-title">Made for your moments</h2>
-          <p class="lead">Browse by the collections we actually hold: festive weaves, everyday cotton, and a Maheshwari silk-look piece.</p>
-        </div>
-        <div class="lux-moments__grid" data-reveal>
-          <a class="lux-moment" href="shop.html?category=festive-wedding">
-            <img src="images/products/model/leaf-buti-magenta.jpg" alt="" width="864" height="1152" loading="lazy">
-            <div class="lux-moment__body">
-              <h3>Festive / Wedding</h3>
-              <p class="lux-moment__cta">View sarees &rarr;</p>
-            </div>
-          </a>
-          <a class="lux-moment" href="shop.html?category=cotton">
-            <img src="images/products/model/arrow-buti-ivory-aqua.jpg" alt="" width="864" height="1152" loading="lazy">
-            <div class="lux-moment__body">
-              <h3>Cotton, every day</h3>
-              <p class="lux-moment__cta">View sarees &rarr;</p>
-            </div>
-          </a>
-          <a class="lux-moment" href="shop.html?category=maheshwari-silk">
-            <img src="images/products/model/emerald-chevron.jpg" alt="" width="864" height="1152" loading="lazy">
-            <div class="lux-moment__body">
-              <h3>Maheshwari silk look</h3>
-              <p class="lux-moment__cta">View sarees &rarr;</p>
-            </div>
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <section class="section runway-section" aria-labelledby="runway-title">
-      <div class="container">
-        <div class="lux-section-head" data-reveal>
-          <p class="eyebrow">The runway</p>
-          <h2 id="runway-title">See each saree on a model</h2>
-          <p class="lead">Swipe or use the arrows to change looks. Tap a model behind to bring her forward, or tap the front look to open that saree&rsquo;s page.</p>
-        </div>
-        <div class="runway" data-runway="home"></div>
-        <p class="section-cta"><a class="btn btn--outline" href="lookbook.html">Open the full lookbook</a></p>
-      </div>
-    </section>
-
-    <section class="section" aria-labelledby="heritage-title">
-      <div class="container heritage-teaser" data-reveal>
-        <div>
-          <p class="eyebrow">Our heritage</p>
-          <h2 id="heritage-title">A weave with three centuries behind it</h2>
-          <p>Maheshwari weaving took root in the 18th century under Rani Ahilyabai Holkar, who brought weavers to her capital on the Narmada. The sarees are known for their light silk-cotton fabric, simple stripes and checks, and a border woven to be worn on either side.</p>
+    <section class="section maheshwar" aria-labelledby="maheshwar-title">
+      <div class="container maheshwar__grid">
+        <figure class="maheshwar__photo" data-reveal>
+          <picture>
+            <source media="(max-width: 700px)" srcset="images/maheshwar-fort-900.webp">
+            <img src="images/maheshwar-fort-1920.webp" width="1920" height="1272" alt="The ghats and Ahilya Fort at Maheshwar, seen from the Narmada river" loading="lazy" decoding="async">
+          </picture>
+          <figcaption>Ahilya Fort and the ghats, Maheshwar. Photo: <a href="https://commons.wikimedia.org/wiki/File:Maheshwar_fort_as_seen_from_the_Narmada_river.jpg" target="_blank" rel="noopener">Eskay001</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>, via Wikimedia Commons.</figcaption>
+        </figure>
+        <div class="maheshwar__copy" data-reveal>
+          <p class="eyebrow">Handwoven in Maheshwar</p>
+          <h2 id="maheshwar-title">A weave from the banks of the Narmada</h2>
+          <p>Maheshwar is a small town on the Narmada river in Madhya Pradesh, with a fort and stone ghats above the water. Its handloom tradition is linked with Rani Ahilyabai Holkar, who is remembered for bringing weavers to the town in the 18th century.</p>
+          <p>Maheshwari sarees are known for light cotton and silk-cotton fabric and for borders woven to look good on both sides. Our collection draws on that tradition. Each saree&rsquo;s page lists what we know about it, and we are happy to answer questions on WhatsApp before you decide.</p>
+          <ul class="maheshwar__facts">
+            <li><span>On the Narmada</span>Madhya Pradesh</li>
+            <li><span>Reversible borders</span>A Maheshwari signature</li>
+            <li><span>Light to wear</span>Cotton and silk-cotton</li>
+          </ul>
           <a class="btn btn--primary" href="about.html">Read our story</a>
         </div>
-        <blockquote>
-          <p>&ldquo;A saree light enough for every day, fine enough for every occasion.&rdquo;</p>
-        </blockquote>
+      </div>
+    </section>
+
+    <section class="section lookbook-cta" aria-labelledby="lookbook-cta-title">
+      <div class="container container--narrow" data-reveal>
+        <p class="eyebrow">The runway</p>
+        <h2 id="lookbook-cta-title">See every saree on a model</h2>
+        <p class="lead">Swipe through the full lookbook, then tap a look to open that saree.</p>
+        <a class="btn btn--primary" href="lookbook.html">Open the lookbook</a>
       </div>
     </section>
   </main>
@@ -213,18 +174,12 @@
       </div>
     </div>
   </footer>
-
-  <script src="js/vendor/lenis.min.js?v=1.1.20"></script>
-  <script src="js/vendor/gsap.min.js?v=3.12.5"></script>
-  <script src="js/vendor/ScrollTrigger.min.js?v=3.12.5"></script>
-  <script src="js/vendor/swiper-bundle.min.js?v=11"></script>
-  <script src="js/config.js?v=20261206g"></script>
-  <script src="js/products.js?v=20261206g"></script>
-  <script src="js/cart.js?v=20261206g"></script>
-  <script src="js/main.js?v=20261206g"></script>
-  <script src="js/pages.js?v=20261206g"></script>
-  <script src="js/lookbook.js?v=20261206g"></script>
-  <script src="js/home.js?v=20261206g"></script>
-  <script src="js/motion.js?v=20261206g"></script>
+  <script src="js/config.js?v=20261206h"></script>
+  <script src="js/products.js?v=20261206h"></script>
+  <script src="js/cart.js?v=20261206h"></script>
+  <script src="js/main.js?v=20261206h"></script>
+  <script src="js/pages.js?v=20261206h"></script>
+  <script src="js/home.js?v=20261206h"></script>
+  <script src="js/motion.js?v=20261206h"></script>
 </body>
 </html>
