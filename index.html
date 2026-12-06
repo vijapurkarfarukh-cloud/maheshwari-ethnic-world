@@ -5,64 +5,159 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Maheshwari Ethnic World | Handwoven Sarees from Maheshwar</title>
   <meta name="description" content="Handwoven Maheshwari silk, Chanderi, cotton and festive sarees. Order easily on WhatsApp from Maheshwari Ethnic World.">
-  <meta name="theme-color" content="#6B1D2A">
+  <meta name="theme-color" content="#5C1622">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
-  <link rel="stylesheet" href="css/styles.css?v=20261206e">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Montserrat:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/vendor/swiper-bundle.min.css?v=11">
+  <link rel="stylesheet" href="css/styles.css?v=20261206f">
 </head>
 <body data-page="home">
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="site-header">
-    <div class="container header-inner">
-      <a class="logo" href="index.html"><span class="logo-mark" aria-hidden="true">&#10070;</span>Maheshwari Ethnic World</a>
-      <a class="cart-link" href="cart.html" aria-label="Cart">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
-        <span class="cart-count" data-cart-count hidden>0</span>
-      </a>
-      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
-        <span class="sr-only">Menu</span><span class="nav-toggle-bar" aria-hidden="true"></span>
-      </button>
-      <nav id="site-nav" class="site-nav" aria-label="Main">
-        <ul>
-          <li><a href="index.html">Home</a></li>
-          <li><a href="shop.html">Shop</a></li>
-          <li><a href="lookbook.html">Lookbook</a></li>
-          <li><a href="about.html">About</a></li>
-          <li><a href="contact.html">Contact</a></li>
-        </ul>
-      </nav>
+    <div class="header-top">
+      <div class="container header-top-inner">
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+          <span class="sr-only">Menu</span><span class="nav-toggle-bar" aria-hidden="true"></span>
+        </button>
+        <a class="logo" href="index.html">
+          <span class="logo-name">Maheshwari</span>
+          <span class="logo-sub">Ethnic World</span>
+        </a>
+        <a class="cart-link" href="cart.html" aria-label="Cart">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+          <span class="cart-count" data-cart-count hidden>0</span>
+        </a>
+      </div>
     </div>
+    <nav id="site-nav" class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="shop.html">Shop</a></li>
+        <li><a href="lookbook.html">Lookbook</a></li>
+        <li><a href="shop.html?category=cotton">Cotton</a></li>
+        <li><a href="shop.html?category=festive-wedding">Festive</a></li>
+        <li><a href="shop.html?category=maheshwari-silk">Silk</a></li>
+        <li><a href="about.html">Our story</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
   </header>
 
   <main id="main">
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="container">
-        <p class="eyebrow">Maheshwar &middot; Madhya Pradesh</p>
-        <h1 id="hero-title">Handwoven Sarees from the Heart of Maheshwar</h1>
-        <p>Lightweight silk-cotton weaves, reversible borders and quiet, timeless colour &mdash; chosen with care and delivered to your door.</p>
-        <div class="hero-actions">
-          <a class="btn btn--gold" href="shop.html">Shop the collection</a>
-          <a class="btn btn--outline" href="about.html">Our heritage</a>
+    <section class="lux-hero" aria-labelledby="hero-title" data-hero-carousel>
+      <div class="container lux-hero__grid">
+        <div class="lux-hero__copy" data-reveal>
+          <p class="eyebrow">Maheshwar &middot; Madhya Pradesh</p>
+          <h1 id="hero-title">The art of six yards.</h1>
+          <p class="lux-hero__lead">Lightweight sarees from the handloom tradition of Maheshwar, chosen with care. Browse a colour, then ask us the price on WhatsApp.</p>
+          <a class="btn btn--primary" data-hero-view href="shop.html">View saree <span aria-hidden="true">&rarr;</span></a>
+        </div>
+        <div class="lux-hero__stage">
+          <button type="button" class="lux-hero__nav lux-hero__prev" data-hero-prev aria-label="Previous saree">&larr;</button>
+          <div class="lux-hero__frame">
+            <img data-hero-image src="images/hero/floral-ivory-rani.jpg" width="864" height="1152" alt="Ivory and rani pink floral buti saree draped on a stand">
+          </div>
+          <button type="button" class="lux-hero__nav lux-hero__next" data-hero-next aria-label="Next saree">&rarr;</button>
+          <div class="lux-hero__dots" data-hero-dots></div>
+        </div>
+        <div class="lux-hero__meta">
+          <p class="lux-hero__name" data-hero-name></p>
+          <p class="lux-hero__caption" data-hero-caption></p>
         </div>
       </div>
     </section>
 
-    <section class="section" aria-labelledby="intro-title">
-      <div class="container container--narrow text-center">
-        <h2 id="intro-title">Woven on the banks of the Narmada</h2>
-        <div class="ornament" aria-hidden="true"><span></span></div>
-        <p class="lead">Maheshwari Ethnic World brings you sarees woven in the handloom tradition of Maheshwar and neighbouring Chanderi. Every piece is light to wear, easy to drape and made to be handed down. Browse the collection and place your order directly with us on WhatsApp.</p>
+    <section class="section lux-discover" aria-labelledby="discover-title">
+      <div class="container">
+        <div class="lux-section-head" data-reveal>
+          <p class="eyebrow">The collection</p>
+          <h2 id="discover-title">Discover the collection</h2>
+          <p class="lead">Every colour you see is a real saree from the shop. Prices are on request until we list them.</p>
+        </div>
+        <div class="swiper lux-slider" data-collection-slider data-reveal>
+          <button type="button" class="lux-slider__nav lux-slider__prev" aria-label="Previous sarees">&larr;</button>
+          <div class="swiper-wrapper"></div>
+          <button type="button" class="lux-slider__nav lux-slider__next" aria-label="Next sarees">&rarr;</button>
+        </div>
+        <p class="section-cta"><a class="btn btn--outline" href="shop.html">View all sarees</a></p>
+      </div>
+    </section>
+
+    <section class="section lux-process" aria-labelledby="process-title">
+      <div class="container container--narrow" data-reveal>
+        <p class="eyebrow">The craft</p>
+        <h2 id="process-title">From thread to drape</h2>
+        <p class="lead">Maheshwari weaving grew on the banks of the Narmada. A familiar handloom path is yarn, colour, weave, border and pallu, then a finished saree &mdash; light enough for every day. We choose pieces from that craft; these words describe the tradition, not a workshop of our own.</p>
+        <ol class="lux-process__path">
+          <li>Yarn</li>
+          <li>Colour</li>
+          <li>Weave</li>
+          <li>Border</li>
+          <li>Pallu</li>
+          <li>Finished saree</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section lux-shades" aria-labelledby="shade-title" data-shade-picker="golden-leaf-buti-tissue-pallu">
+      <div class="container">
+        <div class="lux-section-head" data-reveal>
+          <p class="eyebrow">Golden Leaf Buti Tissue Pallu</p>
+          <h2 id="shade-title">Choose your shade</h2>
+          <p class="lead">The same gold leaf buti and tissue pallu, in every colour we photographed. Tap a shade, then open that saree.</p>
+        </div>
+        <div class="lux-shades__grid" data-reveal>
+          <div>
+            <div class="lux-shade__swatches" data-shade-grid role="group" aria-label="Colours"></div>
+            <p class="lux-shade__label" data-shade-name></p>
+            <a class="btn btn--primary" data-shade-link href="product.html?id=golden-leaf-buti-tissue-pallu">View this colour</a>
+          </div>
+          <figure class="lux-shade__preview">
+            <img data-shade-image src="images/products/model/leaf-buti-royal-blue.jpg" width="864" height="1152" alt="Golden Leaf Buti Tissue Pallu Saree">
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section lux-moments" aria-labelledby="moments-title">
+      <div class="container">
+        <div class="lux-section-head" data-reveal>
+          <p class="eyebrow">Occasions</p>
+          <h2 id="moments-title">Made for your moments</h2>
+          <p class="lead">Browse by the collections we actually hold: festive weaves, everyday cotton, and a Maheshwari silk-look piece.</p>
+        </div>
+        <div class="lux-moments__grid" data-reveal>
+          <a class="lux-moment" href="shop.html?category=festive-wedding">
+            <img src="images/products/model/leaf-buti-magenta.jpg" alt="" width="864" height="1152" loading="lazy">
+            <div class="lux-moment__body">
+              <h3>Festive / Wedding</h3>
+              <p class="lux-moment__cta">View sarees &rarr;</p>
+            </div>
+          </a>
+          <a class="lux-moment" href="shop.html?category=cotton">
+            <img src="images/products/model/arrow-buti-ivory-aqua.jpg" alt="" width="864" height="1152" loading="lazy">
+            <div class="lux-moment__body">
+              <h3>Cotton, every day</h3>
+              <p class="lux-moment__cta">View sarees &rarr;</p>
+            </div>
+          </a>
+          <a class="lux-moment" href="shop.html?category=maheshwari-silk">
+            <img src="images/products/model/emerald-chevron.jpg" alt="" width="864" height="1152" loading="lazy">
+            <div class="lux-moment__body">
+              <h3>Maheshwari silk look</h3>
+              <p class="lux-moment__cta">View sarees &rarr;</p>
+            </div>
+          </a>
+        </div>
       </div>
     </section>
 
     <section class="section runway-section" aria-labelledby="runway-title">
       <div class="container">
-        <div class="section-head">
+        <div class="lux-section-head" data-reveal>
           <p class="eyebrow">The runway</p>
           <h2 id="runway-title">See each saree on a model</h2>
-          <div class="ornament" aria-hidden="true"><span></span></div>
           <p class="lead">Swipe or use the arrows to change looks. Tap a model behind to bring her forward, or tap the front look to open that saree&rsquo;s page.</p>
         </div>
         <div class="runway" data-runway="home"></div>
@@ -70,59 +165,8 @@
       </div>
     </section>
 
-    <section class="section section--ivory" aria-labelledby="collections-title">
-      <div class="container">
-        <div class="section-head">
-          <h2 id="collections-title">Shop by collection</h2>
-          <div class="ornament" aria-hidden="true"><span></span></div>
-        </div>
-        <ul class="collection-grid">
-          <li>
-            <a class="collection-card collection-card--silk" href="shop.html?category=maheshwari-silk">
-              <h3>Maheshwari Silk</h3>
-              <p>Silk-cotton sheen with reversible borders.</p>
-              <span class="card-cta">Explore &rarr;</span>
-            </a>
-          </li>
-          <li>
-            <a class="collection-card collection-card--chanderi" href="shop.html?category=chanderi">
-              <h3>Chanderi</h3>
-              <p>Sheer, airy weaves with delicate butis.</p>
-              <span class="card-cta">Explore &rarr;</span>
-            </a>
-          </li>
-          <li>
-            <a class="collection-card collection-card--cotton" href="shop.html?category=cotton">
-              <h3>Cotton</h3>
-              <p>Breathable handloom for every day.</p>
-              <span class="card-cta">Explore &rarr;</span>
-            </a>
-          </li>
-          <li>
-            <a class="collection-card collection-card--festive" href="shop.html?category=festive-wedding">
-              <h3>Festive / Wedding</h3>
-              <p>Rich zari for celebrations and ceremonies.</p>
-              <span class="card-cta">Explore &rarr;</span>
-            </a>
-          </li>
-        </ul>
-      </div>
-    </section>
-
-    <section class="section" aria-labelledby="featured-title">
-      <div class="container">
-        <div class="section-head">
-          <h2 id="featured-title">Featured sarees</h2>
-          <div class="ornament" aria-hidden="true"><span></span></div>
-        </div>
-        <!-- Featured product ids must exist in js/products.js -->
-        <ul class="product-grid product-grid--4" data-featured-products="golden-leaf-buti-tissue-pallu,arrow-buti-colour-block,diamond-buti-tissue-pallu,ivory-rani-pink-floral-buti"></ul>
-        <p class="section-cta"><a class="btn btn--outline" href="shop.html">View all sarees</a></p>
-      </div>
-    </section>
-
-    <section class="section section--ivory" aria-labelledby="heritage-title">
-      <div class="container heritage-teaser">
+    <section class="section" aria-labelledby="heritage-title">
+      <div class="container heritage-teaser" data-reveal>
         <div>
           <p class="eyebrow">Our heritage</p>
           <h2 id="heritage-title">A weave with three centuries behind it</h2>
@@ -148,32 +192,39 @@
           <ul class="footer-links">
             <li><a href="index.html">Home</a></li>
             <li><a href="shop.html">Shop</a></li>
-          <li><a href="lookbook.html">Lookbook</a></li>
-            <li><a href="about.html">About</a></li>
+            <li><a href="lookbook.html">Lookbook</a></li>
+            <li><a href="about.html">Our story</a></li>
             <li><a href="contact.html">Contact</a></li>
           </ul>
         </div>
         <div>
-          <h2 class="footer-heading">Follow</h2>
+          <h2 class="footer-heading">Talk to us</h2>
           <ul class="footer-links">
+            <li><a href="https://wa.me/917219062407" data-whatsapp-link="Hello Maheshwari Ethnic World, I have a question about your sarees." target="_blank" rel="noopener">WhatsApp 72190 62407</a></li>
             <li><a href="#">Instagram</a></li>
             <li><a href="#">Facebook</a></li>
-            <li><a href="https://wa.me/917219062407" data-whatsapp-link="Hello Maheshwari Ethnic World, I have a question about your sarees." target="_blank" rel="noopener">WhatsApp</a></li>
+            <li data-config="EMAIL">hello@example.com (placeholder)</li>
           </ul>
         </div>
       </div>
       <div class="footer-bottom">
         <p>&copy; <span data-year>2026</span> Maheshwari Ethnic World. All rights reserved.</p>
-        <p data-config="EMAIL">hello@example.com (placeholder)</p>
+        <p data-config="ADDRESS">Shop No. 00, Sample Market Road, Maheshwar, Madhya Pradesh 451224 (placeholder)</p>
       </div>
     </div>
   </footer>
 
-  <script src="js/config.js?v=20261206e"></script>
-  <script src="js/products.js?v=20261206e"></script>
-  <script src="js/cart.js?v=20261206e"></script>
-  <script src="js/main.js?v=20261206e"></script>
-  <script src="js/pages.js?v=20261206e"></script>
-  <script src="js/lookbook.js?v=20261206e"></script>
+  <script src="js/vendor/lenis.min.js?v=1.1.20"></script>
+  <script src="js/vendor/gsap.min.js?v=3.12.5"></script>
+  <script src="js/vendor/ScrollTrigger.min.js?v=3.12.5"></script>
+  <script src="js/vendor/swiper-bundle.min.js?v=11"></script>
+  <script src="js/config.js?v=20261206f"></script>
+  <script src="js/products.js?v=20261206f"></script>
+  <script src="js/cart.js?v=20261206f"></script>
+  <script src="js/main.js?v=20261206f"></script>
+  <script src="js/pages.js?v=20261206f"></script>
+  <script src="js/lookbook.js?v=20261206f"></script>
+  <script src="js/home.js?v=20261206f"></script>
+  <script src="js/motion.js?v=20261206f"></script>
 </body>
 </html>

@@ -5,35 +5,42 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shop Sarees | Maheshwari Ethnic World</title>
   <meta name="description" content="Browse handwoven Maheshwari silk, Chanderi, cotton and festive sarees. Filter by collection, price and colour.">
-  <meta name="theme-color" content="#6B1D2A">
+  <meta name="theme-color" content="#5C1622">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
-  <link rel="stylesheet" href="css/styles.css?v=20261206e">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Montserrat:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/styles.css?v=20261206f">
 </head>
 <body data-page="shop">
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="site-header">
-    <div class="container header-inner">
-      <a class="logo" href="index.html"><span class="logo-mark" aria-hidden="true">&#10070;</span>Maheshwari Ethnic World</a>
-      <a class="cart-link" href="cart.html" aria-label="Cart">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
-        <span class="cart-count" data-cart-count hidden>0</span>
-      </a>
-      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
-        <span class="sr-only">Menu</span><span class="nav-toggle-bar" aria-hidden="true"></span>
-      </button>
-      <nav id="site-nav" class="site-nav" aria-label="Main">
-        <ul>
-          <li><a href="index.html">Home</a></li>
-          <li><a href="shop.html">Shop</a></li>
-          <li><a href="lookbook.html">Lookbook</a></li>
-          <li><a href="about.html">About</a></li>
-          <li><a href="contact.html">Contact</a></li>
-        </ul>
-      </nav>
+    <div class="header-top">
+      <div class="container header-top-inner">
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+          <span class="sr-only">Menu</span><span class="nav-toggle-bar" aria-hidden="true"></span>
+        </button>
+        <a class="logo" href="index.html">
+          <span class="logo-name">Maheshwari</span>
+          <span class="logo-sub">Ethnic World</span>
+        </a>
+        <a class="cart-link" href="cart.html" aria-label="Cart">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+          <span class="cart-count" data-cart-count hidden>0</span>
+        </a>
+      </div>
     </div>
+    <nav id="site-nav" class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="shop.html">Shop</a></li>
+        <li><a href="lookbook.html">Lookbook</a></li>
+        <li><a href="shop.html?category=cotton">Cotton</a></li>
+        <li><a href="shop.html?category=festive-wedding">Festive</a></li>
+        <li><a href="shop.html?category=maheshwari-silk">Silk</a></li>
+        <li><a href="about.html">Our story</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
   </header>
 
   <main id="main">
@@ -100,7 +107,7 @@
             <li><a href="index.html">Home</a></li>
             <li><a href="shop.html">Shop</a></li>
           <li><a href="lookbook.html">Lookbook</a></li>
-            <li><a href="about.html">About</a></li>
+            <li><a href="about.html">Our story</a></li>
             <li><a href="contact.html">Contact</a></li>
           </ul>
         </div>
@@ -120,10 +127,14 @@
     </div>
   </footer>
 
-  <script src="js/config.js?v=20261206e"></script>
-  <script src="js/products.js?v=20261206e"></script>
-  <script src="js/cart.js?v=20261206e"></script>
-  <script src="js/main.js?v=20261206e"></script>
-  <script src="js/pages.js?v=20261206e"></script>
+    <script src="js/vendor/lenis.min.js?v=1.1.20"></script>
+  <script src="js/vendor/gsap.min.js?v=3.12.5"></script>
+  <script src="js/vendor/ScrollTrigger.min.js?v=3.12.5"></script>
+  <script src="js/config.js?v=20261206f"></script>
+  <script src="js/products.js?v=20261206f"></script>
+  <script src="js/cart.js?v=20261206f"></script>
+  <script src="js/main.js?v=20261206f"></script>
+  <script src="js/pages.js?v=20261206f"></script>
+  <script src="js/motion.js?v=20261206f"></script>
 </body>
 </html>
