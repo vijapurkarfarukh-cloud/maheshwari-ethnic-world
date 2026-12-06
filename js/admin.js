@@ -643,7 +643,7 @@
 
   /* ---------- products & costs ---------- */
   function catalogue() {
-    var list = (window.PRODUCTS || []).map(function (p) { return { id: p.id, name: p.name, price: p.price, image: p.image, inCatalogue: true }; });
+    var list = (window.PRODUCTS || []).map(function (p) { return { id: p.id, name: p.name + (p.variants && p.variants.length > 1 ? ' (' + p.variants.length + ' colours)' : ''), price: p.price, image: p.image, inCatalogue: true }; });
     var known = {};
     list.forEach(function (p) { known[p.id] = true; });
     // Products that appear in orders (or have a cost) but are no longer in products.js
@@ -666,10 +666,10 @@
       '<thead><tr><th>Saree</th><th class="num">Selling price</th><th>Cost price (&#8377;)</th><th class="num">Margin</th><th class="num">Sold</th><th></th></tr></thead><tbody>' +
       list.map(function (p) {
         var c = costs[p.id];
-        var margin = c != null && p.price ? inr(p.price - c) + " (" + Math.round((p.price - c) / p.price * 100) + "%)" : '<span class="warn">cost missing</span>';
+        var margin = !(p.price > 0) ? "price on request" : (c != null ? inr(p.price - c) + " (" + Math.round((p.price - c) / p.price * 100) + "%)" : '<span class="warn">cost missing</span>');
         var s = stats[p.id];
         return '<tr data-product="' + esc(p.id) + '"><td>' + esc(p.name) + (p.inCatalogue ? "" : "<small>not in catalogue any more</small>") + "</td>" +
-          '<td class="num">' + (p.price != null ? inr(p.price) : "–") + "</td>" +
+          '<td class="num">' + (p.price > 0 ? inr(p.price) : "on request") + "</td>" +
           '<td><input class="cost-input" type="number" min="0" step="1" inputmode="numeric" value="' + (c != null ? c : "") + '" placeholder="e.g. 5000" aria-label="Cost price for ' + esc(p.name) + '"></td>' +
           '<td class="num">' + margin + '</td><td class="num">' + (s ? s.qty : 0) + '</td>' +
           '<td><button class="btn btn--outline" type="button" data-save-cost>Save</button> <span class="cost-saved" aria-live="polite"></span></td></tr>';

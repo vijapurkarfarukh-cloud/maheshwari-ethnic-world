@@ -24,6 +24,30 @@
     return inrFormatter.format(amount);
   }
 
+  function hasPrice(p) {
+    return !!(p && p.price != null && Number(p.price) > 0);
+  }
+
+  function formatPrice(p) {
+    return hasPrice(p) ? formatINR(p.price) : "Price on request";
+  }
+
+  function variantsOf(p) {
+    if (window.Cart && typeof window.Cart.variantsOf === "function") return window.Cart.variantsOf(p);
+    if (p && p.variants && p.variants.length) return p.variants;
+    return p ? [{ id: "default", name: p.colour || "", image: p.image, images: p.image ? [p.image] : [] }] : [];
+  }
+
+  function findVariant(p, colourId) {
+    if (window.Cart && typeof window.Cart.findVariant === "function") return window.Cart.findVariant(p, colourId);
+    var list = variantsOf(p);
+    if (!list.length) return null;
+    if (colourId) {
+      for (var i = 0; i < list.length; i++) if (list[i].id === colourId) return list[i];
+    }
+    return list[0];
+  }
+
   function escapeHTML(value) {
     return String(value)
       .replace(/&/g, "&amp;")
@@ -41,8 +65,10 @@
     return (window.PRODUCTS || []).filter(function (p) { return p.id === id; })[0] || null;
   }
 
-  function productURL(id) {
-    return "product.html?id=" + encodeURIComponent(id);
+  function productURL(id, colour) {
+    var url = "product.html?id=" + encodeURIComponent(id);
+    if (colour) url += "&colour=" + encodeURIComponent(colour);
+    return url;
   }
 
   function whatsappURL(message) {
@@ -52,17 +78,21 @@
 
   /** Product card markup used on Home and Shop. */
   function productCardHTML(p) {
+    var vars = variantsOf(p);
     var url = productURL(p.id);
+    var n = vars.length;
+    var colourLabel = n > 1 ? (n + " colours") : (vars[0] ? vars[0].name : (p.colour || ""));
+    var img = (vars[0] && vars[0].image) || p.image || "";
     return (
       '<li class="product-card">' +
         '<a class="product-card__media img-frame" href="' + url + '" tabindex="-1" aria-hidden="true">' +
-          '<img src="' + escapeHTML(p.image) + '" alt="" loading="lazy" width="800" height="1000">' +
+          '<img src="' + escapeHTML(img) + '" alt="" loading="lazy" width="800" height="1000">' +
         "</a>" +
         '<div class="product-card__body">' +
           '<p class="product-card__category">' + escapeHTML(categoryLabel(p.category)) + "</p>" +
           '<h3 class="product-card__title"><a href="' + url + '">' + escapeHTML(p.name) + "</a></h3>" +
-          '<p class="product-card__meta">' + escapeHTML(p.fabric) + " · " + escapeHTML(p.colour) + "</p>" +
-          '<p class="product-card__price">' + formatINR(p.price) + "</p>" +
+          '<p class="product-card__meta">' + escapeHTML(p.fabric) + (colourLabel ? " · " + escapeHTML(colourLabel) : "") + "</p>" +
+          '<p class="product-card__price' + (hasPrice(p) ? "" : " product-card__price--request") + '">' + escapeHTML(formatPrice(p)) + "</p>" +
         "</div>" +
       "</li>"
     );
@@ -71,9 +101,13 @@
   window.MEW = {
     config: config,
     formatINR: formatINR,
+    formatPrice: formatPrice,
+    hasPrice: hasPrice,
     escapeHTML: escapeHTML,
     categoryLabel: categoryLabel,
     findProduct: findProduct,
+    findVariant: findVariant,
+    variantsOf: variantsOf,
     productURL: productURL,
     whatsappURL: whatsappURL,
     productCardHTML: productCardHTML

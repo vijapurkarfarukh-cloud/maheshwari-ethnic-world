@@ -32,7 +32,8 @@
 
   var PRICE_RANGES = {
     "all": function () { return true; },
-    "under-5000": function (p) { return p < 5000; },
+    "on-request": function (p) { return p == null || !(Number(p) > 0); },
+    "under-5000": function (p) { return Number(p) > 0 && p < 5000; },
     "5000-10000": function (p) { return p >= 5000 && p <= 10000; },
     "over-10000": function (p) { return p > 10000; }
   };
@@ -62,7 +63,8 @@
         if (category !== "all" && p.category !== category) return false;
         if (!priceTest(p.price)) return false;
         if (query) {
-          var haystack = (p.name + " " + p.colour + " " + p.fabric).toLowerCase();
+          var colours = MEW.variantsOf(p).map(function (v) { return v.name; }).join(" ");
+          var haystack = (p.name + " " + (p.colour || "") + " " + colours + " " + p.fabric + " " + (p.description || "")).toLowerCase();
           if (haystack.indexOf(query) === -1) return false;
         }
         return true;
@@ -93,7 +95,8 @@
 
   function initProduct() {
     var root = $("#product-detail");
-    var id = new URLSearchParams(location.search).get("id");
+    var params = new URLSearchParams(location.search);
+    var id = params.get("id");
     var product = id ? MEW.findProduct(id) : null;
 
     if (!product) {
@@ -101,41 +104,126 @@
       return;
     }
 
+    var variants = MEW.variantsOf(product);
+    var current = MEW.findVariant(product, params.get("colour")) || variants[0];
+    var photoIndex = 0;
+
     document.title = product.name + " | " + MEW.config.BRAND_NAME;
     $("#breadcrumb-current").textContent = product.name;
 
-    root.innerHTML =
-      '<div class="product-detail__media img-frame">' +
-        '<img src="' + esc(product.image) + '" alt="' + esc(product.name + ", " + product.colour + " " + product.fabric + " saree") + '" width="800" height="1000">' +
-      "</div>" +
-      '<div class="product-detail__info">' +
-        '<p class="eyebrow"><a href="shop.html?category=' + encodeURIComponent(product.category) + '">' + esc(MEW.categoryLabel(product.category)) + "</a></p>" +
-        "<h1>" + esc(product.name) + "</h1>" +
-        '<p class="product-detail__price">' + inr(product.price) + "</p>" +
-        '<dl class="spec-list">' +
-          "<div><dt>Fabric</dt><dd>" + esc(product.fabric) + "</dd></div>" +
-          "<div><dt>Colour</dt><dd>" + esc(product.colour) + "</dd></div>" +
-        "</dl>" +
-        '<p class="product-detail__desc">' + esc(product.description) + "</p>" +
-        '<form class="add-to-cart" id="add-to-cart">' +
-          '<div class="field field--inline">' +
-            '<label for="qty">Quantity</label>' +
-            '<input id="qty" name="qty" type="number" min="1" max="' + window.Cart.MAX_QTY + '" value="1" inputmode="numeric">' +
-          "</div>" +
-          '<button type="submit" class="btn btn--primary">Add to cart</button>' +
-        "</form>" +
-        '<p class="notice notice--success" id="add-status" role="status" hidden></p>' +
-        '<p><a class="link-back" href="shop.html">&larr; Back to shop</a></p>' +
-      "</div>";
-    root.hidden = false;
+    function photos() {
+      return (current && current.images && current.images.length) ? current.images : [current && current.image ? current.image : product.image];
+    }
 
-    $("#add-to-cart").addEventListener("submit", function (e) {
-      e.preventDefault();
-      window.Cart.add(product.id, this.elements.qty.value);
-      var msg = $("#add-status");
-      msg.innerHTML = "Added to your cart. <a href=\"cart.html\">View cart</a>";
-      msg.hidden = false;
-    });
+    function setColourInURL() {
+      var url = new URL(location.href);
+      url.searchParams.set("id", product.id);
+      if (current && current.id) url.searchParams.set("colour", current.id);
+      history.replaceState(null, "", url.pathname + url.search);
+    }
+
+    function colourButtons() {
+      if (variants.length < 2) return "";
+      return '<div class="colour-picker" role="radiogroup" aria-label="Colour">' +
+        variants.map(function (v) {
+          var selected = current && v.id === current.id;
+          return '<button type="button" class="colour-swatch' + (selected ? " is-selected" : "") + '" role="radio" aria-checked="' + (selected ? "true" : "false") +
+            '" data-colour="' + esc(v.id) + '" title="' + esc(v.name) + '" style="background:' + esc(v.swatch || "#ccc") + '"><span class="sr-only">' + esc(v.name) + "</span></button>";
+        }).join("") + "</div>";
+    }
+
+    function thumbs() {
+      var imgs = photos();
+      if (imgs.length < 2) return "";
+      return '<div class="product-thumbs" role="list">' + imgs.map(function (src, i) {
+        return '<button type="button" class="product-thumb' + (i === photoIndex ? " is-selected" : "") + '" data-photo="' + i + '" aria-label="Photo ' + (i + 1) + '">' +
+          '<img src="' + esc(src) + '" alt=""></button>';
+      }).join("") + "</div>";
+    }
+
+    function enquiryMessage() {
+      return [
+        "Hello " + MEW.config.BRAND_NAME + ", I would like to ask the price of:",
+        "",
+        "*" + product.name + "*",
+        current ? "Colour: " + current.name : null,
+        "",
+        "Please share the price and availability."
+      ].filter(function (l) { return l !== null; }).join("\n");
+    }
+
+    function render() {
+      var img = photos()[photoIndex] || photos()[0];
+      var colourName = current ? current.name : (product.colour || "");
+      var priced = MEW.hasPrice(product);
+      var actions;
+      if (priced) {
+        actions =
+          '<form class="add-to-cart" id="add-to-cart">' +
+            '<div class="field field--inline">' +
+              '<label for="qty">Quantity</label>' +
+              '<input id="qty" name="qty" type="number" min="1" max="' + window.Cart.MAX_QTY + '" value="1" inputmode="numeric">' +
+            "</div>" +
+            '<button type="submit" class="btn btn--primary">Add to cart</button>' +
+          "</form>";
+      } else {
+        actions =
+          '<p class="product-enquire-note">Price isn&rsquo;t listed yet. Message us on WhatsApp for the price of this colour, or to reserve it.</p>' +
+          '<a class="btn btn--whatsapp btn--block" id="enquire-wa" href="' + esc(MEW.whatsappURL(enquiryMessage())) + '" target="_blank" rel="noopener">Ask on WhatsApp</a>';
+      }
+      root.innerHTML =
+        '<div class="product-detail__media">' +
+          '<div class="img-frame product-detail__frame">' +
+            '<img id="product-photo" src="' + esc(img) + '" alt="' + esc(product.name + (colourName ? ", " + colourName : "") + " " + product.fabric + " saree") + '" width="800" height="1000">' +
+          "</div>" +
+          thumbs() +
+        "</div>" +
+        '<div class="product-detail__info">' +
+          '<p class="eyebrow"><a href="shop.html?category=' + encodeURIComponent(product.category) + '">' + esc(MEW.categoryLabel(product.category)) + "</a></p>" +
+          "<h1>" + esc(product.name) + "</h1>" +
+          '<p class="product-detail__price' + (priced ? "" : " product-detail__price--request") + '">' + esc(MEW.formatPrice(product)) + "</p>" +
+          '<dl class="spec-list">' +
+            "<div><dt>Fabric</dt><dd>" + esc(product.fabric) + "</dd></div>" +
+            '<div><dt>Colour</dt><dd id="spec-colour">' + esc(colourName || "—") + "</dd></div>" +
+          "</dl>" +
+          (variants.length > 1 ? '<div class="field"><span class="colour-picker__label" id="colour-label">Colours</span>' + colourButtons() + "</div>" : "") +
+          '<p class="product-detail__desc">' + esc(product.description) + "</p>" +
+          actions +
+          '<p class="notice notice--success" id="add-status" role="status" hidden></p>' +
+          '<p><a class="link-back" href="shop.html">&larr; Back to shop</a></p>' +
+        "</div>";
+      root.hidden = false;
+      bind();
+    }
+
+    function bind() {
+      root.querySelectorAll("[data-colour]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          current = MEW.findVariant(product, btn.getAttribute("data-colour"));
+          photoIndex = 0;
+          setColourInURL();
+          render();
+        });
+      });
+      root.querySelectorAll("[data-photo]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          photoIndex = parseInt(btn.getAttribute("data-photo"), 10) || 0;
+          render();
+        });
+      });
+      var form = $("#add-to-cart");
+      if (form) {
+        form.addEventListener("submit", function (e) {
+          e.preventDefault();
+          window.Cart.add(product.id, this.elements.qty.value, current && current.id);
+          var msg = $("#add-status");
+          msg.innerHTML = "Added to your cart. <a href=\"cart.html\">View cart</a>";
+          msg.hidden = false;
+        });
+      }
+    }
+
+    render();
   }
 
   /* ---------- Cart ---------- */
@@ -153,16 +241,21 @@
 
       list.innerHTML = items.map(function (item) {
         var p = item.product;
-        var qtyId = "qty-" + p.id;
+        var v = item.variant;
+        var colourId = v ? v.id : "";
+        var key = p.id + "::" + colourId;
+        var qtyId = "qty-" + key.replace(/[^a-z0-9-]/gi, "-");
+        var img = (v && v.image) || p.image;
+        var unit = item.priced ? inr(p.price) + " each" : "Price on request";
         return (
-          '<li class="cart-item" data-id="' + esc(p.id) + '">' +
-            '<a class="cart-item__media img-frame" href="' + MEW.productURL(p.id) + '" tabindex="-1" aria-hidden="true">' +
-              '<img src="' + esc(p.image) + '" alt="" width="160" height="200" loading="lazy">' +
+          '<li class="cart-item" data-id="' + esc(p.id) + '" data-colour="' + esc(colourId) + '">' +
+            '<a class="cart-item__media img-frame" href="' + MEW.productURL(p.id, colourId) + '" tabindex="-1" aria-hidden="true">' +
+              '<img src="' + esc(img) + '" alt="" width="160" height="200" loading="lazy">' +
             "</a>" +
             '<div class="cart-item__info">' +
-              '<h2 class="cart-item__title"><a href="' + MEW.productURL(p.id) + '">' + esc(p.name) + "</a></h2>" +
-              '<p class="cart-item__meta">' + esc(p.fabric) + " · " + esc(p.colour) + "</p>" +
-              '<p class="cart-item__unit">' + inr(p.price) + " each</p>" +
+              '<h2 class="cart-item__title"><a href="' + MEW.productURL(p.id, colourId) + '">' + esc(p.name) + "</a></h2>" +
+              '<p class="cart-item__meta">' + esc(p.fabric) + (item.colour ? " · " + esc(item.colour) : "") + "</p>" +
+              '<p class="cart-item__unit">' + esc(unit) + "</p>" +
             "</div>" +
             '<div class="cart-item__controls">' +
               '<div class="qty-control">' +
@@ -171,14 +264,15 @@
                 '<input id="' + esc(qtyId) + '" class="qty-input" type="number" min="1" max="' + window.Cart.MAX_QTY + '" value="' + item.qty + '" inputmode="numeric">' +
                 '<button type="button" class="qty-btn" data-action="inc" aria-label="Increase quantity of ' + esc(p.name) + '"' + (item.qty >= window.Cart.MAX_QTY ? " disabled" : "") + ">+</button>" +
               "</div>" +
-              '<p class="cart-item__total">' + inr(item.lineTotal) + "</p>" +
+              '<p class="cart-item__total">' + (item.priced ? inr(item.lineTotal) : "—") + "</p>" +
               '<button type="button" class="btn-link" data-action="remove">Remove<span class="sr-only"> ' + esc(p.name) + "</span></button>" +
             "</div>" +
           "</li>"
         );
       }).join("");
 
-      $("#cart-subtotal").textContent = inr(window.Cart.getTotal());
+      var allPriced = items.every(function (i) { return i.priced; });
+      $("#cart-subtotal").textContent = allPriced ? inr(window.Cart.getTotal()) : "Price on request";
     }
 
     list.addEventListener("click", function (e) {
@@ -186,26 +280,27 @@
       if (!btn) return;
       var row = btn.closest(".cart-item");
       var id = row.getAttribute("data-id");
+      var colour = row.getAttribute("data-colour") || "";
       var current = parseInt($(".qty-input", row).value, 10) || 1;
       var action = btn.getAttribute("data-action");
 
       if (action === "remove") {
-        window.Cart.remove(id);
+        window.Cart.remove(id, colour);
         $("#cart-status").textContent = "Item removed.";
         $("#cart-heading").focus();
         return;
       }
-      window.Cart.updateQty(id, action === "inc" ? current + 1 : current - 1);
+      window.Cart.updateQty(id, action === "inc" ? current + 1 : current - 1, colour);
       // Re-render replaced the button; restore focus to its replacement.
-      var again = $('.cart-item[data-id="' + id + '"] [data-action="' + action + '"]');
+      var again = $('.cart-item[data-id="' + id + '"][data-colour="' + colour + '"] [data-action="' + action + '"]');
       if (again && !again.disabled) again.focus();
-      else if (again) $('.cart-item[data-id="' + id + '"] .qty-input').focus();
+      else if (again) $('.cart-item[data-id="' + id + '"][data-colour="' + colour + '"] .qty-input').focus();
     });
 
     list.addEventListener("change", function (e) {
       if (!e.target.classList.contains("qty-input")) return;
       var row = e.target.closest(".cart-item");
-      window.Cart.updateQty(row.getAttribute("data-id"), e.target.value);
+      window.Cart.updateQty(row.getAttribute("data-id"), e.target.value, row.getAttribute("data-colour") || "");
     });
 
     window.addEventListener("cart:change", render);
@@ -226,13 +321,14 @@
     $("#summary-items").innerHTML = items.map(function (item) {
       return (
         "<li>" +
-          '<span class="summary__name">' + esc(item.product.name) + ' <span class="summary__qty">&times; ' + item.qty + "</span></span>" +
-          '<span class="summary__price">' + inr(item.lineTotal) + "</span>" +
+          '<span class="summary__name">' + esc(item.product.name) + (item.colour ? " — " + esc(item.colour) : "") + ' <span class="summary__qty">&times; ' + item.qty + "</span></span>" +
+          '<span class="summary__price">' + (item.priced ? inr(item.lineTotal) : "Price on request") + "</span>" +
         "</li>"
       );
     }).join("");
     var total = window.Cart.getTotal();
-    $("#summary-total").textContent = inr(total);
+    var allPriced = items.every(function (i) { return i.priced; });
+    $("#summary-total").textContent = allPriced ? inr(total) : "Price on request";
 
     var form = $("#checkout-form");
 
@@ -323,10 +419,10 @@
       var phone = normalisePhone(get("phone"));
       var lines = items.map(function (item, i) {
         var p = item.product;
-        return (i + 1) + ". " + p.name + " (" + p.fabric + ", " + p.colour + ") x " + item.qty + " = " + inr(item.lineTotal);
+        return (i + 1) + ". " + p.name + " (" + p.fabric + ", " + (item.colour || p.colour || "") + ") x " + item.qty + (item.priced ? " = " + inr(item.lineTotal) : " — price on request");
       });
       var message = [
-        "Hello " + MEW.config.BRAND_NAME + ", I would like to place an order.",
+        "Hello " + MEW.config.BRAND_NAME + ", I would like to " + (allPriced ? "place an order." : "ask the price and place an order."),
         "",
         "*Order no: " + orderCode + "*",
         "",
@@ -340,7 +436,7 @@
         "*Order*"
       ].filter(function (l) { return l !== null; })
         .concat(lines)
-        .concat(["", "*Total: " + inr(total) + "*", "", "Please confirm availability, delivery charges and payment details."])
+        .concat(["", allPriced ? "*Total: " + inr(total) + "*" : "*Total: price on request — please share the price and availability.*", "", "Please confirm availability, delivery charges and payment details."])
         .join("\n");
       var url = MEW.whatsappURL(message);
 
@@ -358,8 +454,10 @@
             id: item.product.id,
             name: item.product.name,
             fabric: item.product.fabric,
-            colour: item.product.colour,
-            price: item.product.price,
+            colour: item.colour || item.product.colour,
+            colour_id: item.variant ? item.variant.id : null,
+            image: (item.variant && item.variant.image) || item.product.image,
+            price: item.priced ? item.product.price : null,
             qty: item.qty,
             line_total: item.lineTotal
           };
@@ -374,7 +472,8 @@
       btn.disabled = true;
       btn.lastChild.textContent = " Placing your order…";
 
-      saveOrder(order).then(function (saved) {
+      var savePromise = (allPriced && total > 0) ? saveOrder(order) : Promise.resolve(false);
+      savePromise.then(function (saved) {
         if (win && !win.closed) {
           win.opener = null;
           win.location.href = url;
